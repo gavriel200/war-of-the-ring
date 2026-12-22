@@ -79,7 +79,6 @@
     ["places", "Places", [["tint", "Nation colour"], ["line", "Underline"]]],
     ["inset", "Board inset", [["on", "On"], ["off", "Off"]]],
     ["grid", "Grid squares in text", [["off", "Off"], ["on", "On"]]],
-    ["dfaces", "Die-face icons in text", [["die", "In a die"], ["plain", "Plain"]]],
   ];
   const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces}`;
 

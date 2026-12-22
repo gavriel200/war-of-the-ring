@@ -307,14 +307,11 @@ ol.steps.one li::before { display: none; }
 .tk-nat .ni { display: inline-block; color: #141210; margin-right: .2em; }
 .tk-nat .ni svg { width: .92em; height: .92em; vertical-align: -.12em; }
 .tk-nat .ni.wotw svg { width: .8em; height: 1em; color: #0f3d52; }
-/* die faces named in the text, with the real Action-die icon: inside a small die (default) or plain */
+/* die faces named in the text: the real Action-die icon in solid black beside the word.
+   Fixed height, natural width, because the icons have different proportions. */
 .tk-dt { font-weight: 700; white-space: nowrap; }
-.tk-dt .dti { display: inline-grid; place-items: center; margin-right: .22em; color: #161412; }
-.tk-dt .dti svg { width: 1em; height: 1em; }
-.df-die .tk-dt .dti { width: 1.3em; height: 1.3em; vertical-align: -.28em; border-radius: .3em; background: linear-gradient(160deg, #ffffff, #e6eef0); border: .3cqw solid #3d4a50; box-shadow: .25cqw .3cqw 0 rgb(0 0 0 / .22); }
-.df-die .sh .dti, .df-die .tk-dt.sh .dti { background: linear-gradient(160deg, #fff6ee, #f0d7c6); border-color: #5a2418; }
-.df-die .tk-dt .dti svg { width: .86em; height: .86em; }
-.df-plain .tk-dt .dti { vertical-align: -.16em; }
+.tk-dt .dti { display: inline-block; color: #111; margin-right: .16em; }
+.tk-dt .dti svg { height: 1.22em; width: auto; vertical-align: -.27em; overflow: visible; }
 .cbt { margin-bottom: .4cqw; }
 .tk-die { white-space: nowrap; font-weight: 700; }
 .tk-die svg { width: 1.05em; height: 1.05em; vertical-align: -.17em; }
@@ -925,7 +922,6 @@ a.fixlink:hover { text-decoration: underline; }
     ["places", "Places", [["tint", "Nation colour"], ["line", "Underline"]]],
     ["inset", "Board inset", [["on", "On"], ["off", "Off"]]],
     ["grid", "Grid squares in text", [["off", "Off"], ["on", "On"]]],
-    ["dfaces", "Die-face icons in text", [["die", "In a die"], ["plain", "Plain"]]],
   ];
   const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces}`;
 
