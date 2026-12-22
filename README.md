@@ -10,10 +10,8 @@ A fan usability study for *War of the Ring, Second Edition*. It redesigns the ca
 |---|---|
 | Cards | All 110 cards (96 events, 14 characters) in a gallery at the printed 67 × 120 mm size. Zoom any card to compare it with the printed layout (side by side, swipe, or all four designs). Style options: design, die results, highlights, board inset |
 | Map | Search all 105 regions, A–N × 1–10 grid, zoom and pan, readable labels, nation colours, a precise region spotlight with neighbours, the cards that name each region, and an A–Z index |
-| Setup | Step-by-step army placement per player, by map sweep or by nation, with photos of the miniatures for each site, a reorderable order, a sorting tray and the full setup checklist |
+| Setup | Step-by-step army placement per player, nation by nation, with photos of the miniatures for each site and, at the end, what is left of each nation |
 | Politics | The Political Track with the real counters; drag or use the buttons, and the rules (passive lock, Threats and Promises, Wormtongue) are checked on every move |
-| Nations | Icon + colour + code per nation, with a colour-vision simulation |
-| Notes | The usability problems behind each change, and how the page is built |
 
 ## Source PDFs (not included)
 
@@ -40,7 +38,12 @@ node tools/check_tokens.mjs       # checks every nation named on a card is highl
 
 `trace_regions.py --debug` and `build_regions.py --debug` write overlay images to `scratch/` for checking alignment.
 
-Preview locally: `python -m http.server -d dist 8000`, then open http://localhost:8000 (the page fetches its JSON, so `file://` won't work).
+Preview locally: `python -m http.server -d pages 8000` (the page fetches its JSON, so `file://` won't work), then open
+
+* http://localhost:8000/ for the finished kit (Cards, Map, Setup, Politics), the version on GitHub Pages
+* http://localhost:8000/study.html for the dev and design-study version: card style options, the four designs, before/after comparisons, plain vs official wording, the Nations and Notes tabs, and the setup order list, sorting tray and checklist
+
+Both are built from the same source; `<meta name="wotr-mode">` picks the version and elements marked `study-only` appear only in the study.
 
 ## Publishing
 
@@ -53,7 +56,7 @@ bash tools/deploy_pages.sh
 ## Editing
 
 * **Plain wording** for the hardest cards: `site/data/wording.json` (fields `pre`, `steps`, `while`, `end`). Other cards use the automatic rules in `RULES` in `site/app.js`.
-* **Setup order**: `MAP_ORDER` and `BY_NATION` in `site/app.js`.
+* **Setup order** (one order, nation by nation): `BY_NATION` in `site/app.js`.
 * **Nation colours**: `--n-*` tokens at the top of `site/styles.css`. Icons are in `NI` in `site/app.js`.
 
 ## Credits

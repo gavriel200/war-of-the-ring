@@ -604,13 +604,13 @@
     sh: ["Orthanc", "North Dunland", "South Dunland", "Barad-dûr", "Dol Guldur", "Gorgoroth", "Minas Morgul", "Moria", "Mount Gundabad", "Nurn", "Morannon", "Far Harad", "Near Harad", "North Rhûn", "South Rhûn", "Umbar"],
   };
   let SB = null;
-  const st = { side: "fp", mode: "map", i: { fp: 0, sh: 0 }, overview: false };
+  const st = { side: "fp", mode: "nation", i: { fp: 0, sh: 0 }, overview: false };
   let custom = {};
   const byName = (n) => REG.find((r) => fold(r.name) === fold(n));
   const setupNation = (r) => r.nation || "gondor"; // Osgiliath is a neutral fortification; rulebook p.16 lists its units under Gondor
   /* nation order: one nation at a time, each read across the board; tuned by hand at the table */
   const BY_NATION = {
-    fp: ["Ered Luin", "Erebor", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Dol Amroth", "Pelargir", "Osgiliath", "Minas Tirith", "North Downs", "The Shire", "Bree", "Carrock", "Dale", "Fords of Isen", "Helm's Deep", "Edoras"],
+    fp: ["Ered Luin", "Erebor", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Dol Amroth", "Pelargir", "Minas Tirith", "Osgiliath", "North Downs", "The Shire", "Bree", "Carrock", "Dale", "Fords of Isen", "Helm's Deep", "Edoras"],
     sh: ["North Dunland", "South Dunland", "Orthanc", "Mount Gundabad", "Moria", "Dol Guldur", "Morannon", "Barad-dûr", "Minas Morgul", "Gorgoroth", "Nurn", "North Rhûn", "South Rhûn", "Near Harad", "Far Harad", "Umbar"],
   };
   const nationOrder = (side) => BY_NATION[side];
@@ -618,14 +618,13 @@
   const order = () => custom[okey()] || (st.mode === "map" ? MAP_ORDER[st.side] : nationOrder(st.side));
   const rulebookNo = (side, name) => RULEBOOK[side].indexOf(name) + 1;
   function initSetup() {
-    custom = store.get("wotr-setup-order3", {});
+    custom = store.get("wotr-setup-order4", {});
     SB = makeBoard($("#setupboard"));
     const seg = (ids, key, vals) => ids.forEach((id, i) => $(id).addEventListener("click", () => { st[key] = vals[i]; ids.forEach((x, j) => $(x).setAttribute("aria-pressed", i === j)); st.overview = false; drawSetup(); }));
     seg(["#sp-fp", "#sp-sh"], "side", ["fp", "sh"]);
-    seg(["#so-map", "#so-nation"], "mode", ["map", "nation"]);
     $("#setup-overview").addEventListener("click", () => { st.overview = true; SB.reset(); });
     $("#setup-reset").addEventListener("click", () => { st.i[st.side] = 0; st.overview = false; drawSetup(); });
-    $("#order-reset").addEventListener("click", () => { delete custom[okey()]; store.set("wotr-setup-order3", custom); drawSetup(); });
+    $("#order-reset").addEventListener("click", () => { delete custom[okey()]; store.set("wotr-setup-order4", custom); drawSetup(); });
     SB.svg.addEventListener("click", (e) => { const g = e.target.closest(".mk"); if (g) go(+g.dataset.i); });
     $("#stepcard").addEventListener("click", (e) => {
       const b = e.target.closest("[data-step]"); if (b) go(st.i[st.side] + +b.dataset.step);
@@ -667,12 +666,15 @@
 
     const side = st.side, total = ord.length, natName = side === "fp" ? "Free Peoples" : "Shadow";
     const nav = `<div class="stepnav"><button class="btn" data-step="-1" ${i === 0 ? "disabled" : ""}>Back</button><button class="btn primary" data-step="${done ? -total : 1}">${done ? "Start again" : i === total - 1 ? "Placed, finish" : "Placed, next site"}</button></div>`;
-    const head = `<div class="stephead"><span class="kicker">${natName} · ${done ? "done" : `step ${P}${i + 1} of ${total}`}</span><span class="note">${st.mode === "map" ? "map order" : "by nation"}</span></div><div class="progress"><i style="width:${(Math.min(i, total) / total * 100).toFixed(1)}%"></i></div>`;
+    const head = `<div class="stephead"><span class="kicker">${natName} · ${done ? "done" : `step ${P}${i + 1} of ${total}`}</span></div><div class="progress"><i style="width:${(Math.min(i, total) / total * 100).toFixed(1)}%"></i></div>`;
     let body;
     if (done) {
+      // everything not placed is left in the box as reinforcements, per nation
       const re = Object.entries(NATDATA).filter(([n]) => NATIONS[n].side === side);
-      body = `${head}${nav}<div class="site">All ${total} sites placed</div><div class="sitemeta"><span class="note">Set the rest aside as reinforcements:</span></div>
-        <div class="figs" style="padding:12px;align-content:center;color:#eee;gap:6px">${re.map(([n, d]) => `<div class="sitemeta">${nChip(n)}${Object.entries(d.reinforcements).filter(([, v]) => v).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`).join("")}</div><div></div>`;
+      const rows = re.map(([n, d]) => `<div class="left-row">${nChip(n)}<div class="left-figs">${["regular", "elite", "leader", "nazgul"].filter((k) => d.reinforcements[k]).map((k) =>
+        `<span class="lf"><img src="img/fig/${k === "nazgul" ? "nazgul" : n + "-" + k}.png" alt=""><b>×${d.reinforcements[k]}</b><small>${{ regular: "Regular", elite: "Elite", leader: "Leader", nazgul: "Nazgûl" }[k]}</small></span>`).join("")}</div></div>`).join("");
+      body = `${head}${nav}<div class="site">All ${total} sites placed</div><div class="sitemeta"><span class="note">Left in the box as reinforcements:</span></div>
+        <div class="leftover">${rows}</div><div></div>`;
     } else {
       const r = byName(ord[i]), n = setupNation(r);
       const photos = figPhotos(r.setup, n);
@@ -704,7 +706,7 @@
     if (to < 0 || to >= ord.length || from === to) return;
     const curName = ord[st.i[st.side]];
     const [x] = ord.splice(from, 1); ord.splice(to, 0, x);
-    custom[okey()] = ord; store.set("wotr-setup-order3", custom);
+    custom[okey()] = ord; store.set("wotr-setup-order4", custom);
     if (curName) st.i[st.side] = ord.indexOf(curName);
     drawSetup();
   }
@@ -936,7 +938,7 @@
   }
 
   /* ================================================================ tabs */
-  const TABS = FINAL ? ["cards", "map", "setup", "politics", "nations"] : ["cards", "map", "setup", "politics", "nations", "notes"];
+  const TABS = FINAL ? ["cards", "map", "setup", "politics"] : ["cards", "map", "setup", "politics", "nations", "notes"];
   let activeTab = null;
   function showTab() {
     const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";

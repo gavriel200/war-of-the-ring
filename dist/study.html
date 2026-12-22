@@ -418,6 +418,14 @@ ol.steps.one li::before { display: none; }
 .units { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
 .unit { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: .9rem; background: var(--paper-2); border-radius: 7px; padding: 4px 9px 4px 6px; white-space: nowrap; }
 .unit svg { width: 17px; height: 17px; }
+.leftover { overflow-y: auto; display: grid; gap: 6px; align-content: start; padding-right: 4px; }
+.left-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 8px; border-radius: 8px; background: var(--paper-2); }
+.left-row .nchip { justify-self: start; }
+.left-figs { display: flex; gap: 10px; flex-wrap: wrap; }
+.lf { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 3px; align-items: end; }
+.lf img { grid-row: 1 / 3; height: 38px; width: auto; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .4)); }
+.lf b { font: 700 .95rem/1 var(--f-display); }
+.lf small { font-size: .62rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
 .setup-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; align-items: start; }
 @media (max-width: 900px) { .setup-lower { grid-template-columns: minmax(0, 1fr); } }
 .orderlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -592,7 +600,7 @@ a.fixlink:hover { text-decoration: underline; }
       <a role="tab" href="#map" data-tab="map">Map</a>
       <a role="tab" href="#setup" data-tab="setup">Setup</a>
       <a role="tab" href="#politics" data-tab="politics">Politics</a>
-      <a role="tab" href="#nations" data-tab="nations">Nations</a>
+      <a role="tab" href="#nations" data-tab="nations" class="study-only">Nations</a>
       <a role="tab" href="#notes" data-tab="notes" class="study-only">Notes</a>
     </nav>
   </div>
@@ -675,10 +683,6 @@ a.fixlink:hover { text-decoration: underline; }
             <button id="sp-fp" aria-pressed="true">Free Peoples</button>
             <button id="sp-sh" aria-pressed="false">Shadow</button>
           </div>
-          <div class="seg" role="group" aria-label="Order">
-            <button id="so-map" aria-pressed="true">By map</button>
-            <button id="so-nation" aria-pressed="false">By nation</button>
-          </div>
         </div>
       </div>
       <div class="setupgrid">
@@ -692,7 +696,7 @@ a.fixlink:hover { text-decoration: underline; }
         </div>
         <div class="panel stepcard" id="stepcard"></div>
       </div>
-      <div class="setup-lower">
+      <div class="setup-lower study-only">
         <div class="panel pad">
           <div class="rowhead"><h3>Placement order</h3><button class="btn small" id="order-reset">Restore default order</button></div>
           <p class="note" id="order-note"></p>
@@ -1464,13 +1468,13 @@ a.fixlink:hover { text-decoration: underline; }
     sh: ["Orthanc", "North Dunland", "South Dunland", "Barad-dûr", "Dol Guldur", "Gorgoroth", "Minas Morgul", "Moria", "Mount Gundabad", "Nurn", "Morannon", "Far Harad", "Near Harad", "North Rhûn", "South Rhûn", "Umbar"],
   };
   let SB = null;
-  const st = { side: "fp", mode: "map", i: { fp: 0, sh: 0 }, overview: false };
+  const st = { side: "fp", mode: "nation", i: { fp: 0, sh: 0 }, overview: false };
   let custom = {};
   const byName = (n) => REG.find((r) => fold(r.name) === fold(n));
   const setupNation = (r) => r.nation || "gondor"; // Osgiliath is a neutral fortification; rulebook p.16 lists its units under Gondor
   /* nation order: one nation at a time, each read across the board; tuned by hand at the table */
   const BY_NATION = {
-    fp: ["Ered Luin", "Erebor", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Dol Amroth", "Pelargir", "Osgiliath", "Minas Tirith", "North Downs", "The Shire", "Bree", "Carrock", "Dale", "Fords of Isen", "Helm's Deep", "Edoras"],
+    fp: ["Ered Luin", "Erebor", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Dol Amroth", "Pelargir", "Minas Tirith", "Osgiliath", "North Downs", "The Shire", "Bree", "Carrock", "Dale", "Fords of Isen", "Helm's Deep", "Edoras"],
     sh: ["North Dunland", "South Dunland", "Orthanc", "Mount Gundabad", "Moria", "Dol Guldur", "Morannon", "Barad-dûr", "Minas Morgul", "Gorgoroth", "Nurn", "North Rhûn", "South Rhûn", "Near Harad", "Far Harad", "Umbar"],
   };
   const nationOrder = (side) => BY_NATION[side];
@@ -1478,14 +1482,13 @@ a.fixlink:hover { text-decoration: underline; }
   const order = () => custom[okey()] || (st.mode === "map" ? MAP_ORDER[st.side] : nationOrder(st.side));
   const rulebookNo = (side, name) => RULEBOOK[side].indexOf(name) + 1;
   function initSetup() {
-    custom = store.get("wotr-setup-order3", {});
+    custom = store.get("wotr-setup-order4", {});
     SB = makeBoard($("#setupboard"));
     const seg = (ids, key, vals) => ids.forEach((id, i) => $(id).addEventListener("click", () => { st[key] = vals[i]; ids.forEach((x, j) => $(x).setAttribute("aria-pressed", i === j)); st.overview = false; drawSetup(); }));
     seg(["#sp-fp", "#sp-sh"], "side", ["fp", "sh"]);
-    seg(["#so-map", "#so-nation"], "mode", ["map", "nation"]);
     $("#setup-overview").addEventListener("click", () => { st.overview = true; SB.reset(); });
     $("#setup-reset").addEventListener("click", () => { st.i[st.side] = 0; st.overview = false; drawSetup(); });
-    $("#order-reset").addEventListener("click", () => { delete custom[okey()]; store.set("wotr-setup-order3", custom); drawSetup(); });
+    $("#order-reset").addEventListener("click", () => { delete custom[okey()]; store.set("wotr-setup-order4", custom); drawSetup(); });
     SB.svg.addEventListener("click", (e) => { const g = e.target.closest(".mk"); if (g) go(+g.dataset.i); });
     $("#stepcard").addEventListener("click", (e) => {
       const b = e.target.closest("[data-step]"); if (b) go(st.i[st.side] + +b.dataset.step);
@@ -1527,12 +1530,15 @@ a.fixlink:hover { text-decoration: underline; }
 
     const side = st.side, total = ord.length, natName = side === "fp" ? "Free Peoples" : "Shadow";
     const nav = `<div class="stepnav"><button class="btn" data-step="-1" ${i === 0 ? "disabled" : ""}>Back</button><button class="btn primary" data-step="${done ? -total : 1}">${done ? "Start again" : i === total - 1 ? "Placed, finish" : "Placed, next site"}</button></div>`;
-    const head = `<div class="stephead"><span class="kicker">${natName} · ${done ? "done" : `step ${P}${i + 1} of ${total}`}</span><span class="note">${st.mode === "map" ? "map order" : "by nation"}</span></div><div class="progress"><i style="width:${(Math.min(i, total) / total * 100).toFixed(1)}%"></i></div>`;
+    const head = `<div class="stephead"><span class="kicker">${natName} · ${done ? "done" : `step ${P}${i + 1} of ${total}`}</span></div><div class="progress"><i style="width:${(Math.min(i, total) / total * 100).toFixed(1)}%"></i></div>`;
     let body;
     if (done) {
+      // everything not placed is left in the box as reinforcements, per nation
       const re = Object.entries(NATDATA).filter(([n]) => NATIONS[n].side === side);
-      body = `${head}${nav}<div class="site">All ${total} sites placed</div><div class="sitemeta"><span class="note">Set the rest aside as reinforcements:</span></div>
-        <div class="figs" style="padding:12px;align-content:center;color:#eee;gap:6px">${re.map(([n, d]) => `<div class="sitemeta">${nChip(n)}${Object.entries(d.reinforcements).filter(([, v]) => v).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`).join("")}</div><div></div>`;
+      const rows = re.map(([n, d]) => `<div class="left-row">${nChip(n)}<div class="left-figs">${["regular", "elite", "leader", "nazgul"].filter((k) => d.reinforcements[k]).map((k) =>
+        `<span class="lf"><img src="img/fig/${k === "nazgul" ? "nazgul" : n + "-" + k}.png" alt=""><b>×${d.reinforcements[k]}</b><small>${{ regular: "Regular", elite: "Elite", leader: "Leader", nazgul: "Nazgûl" }[k]}</small></span>`).join("")}</div></div>`).join("");
+      body = `${head}${nav}<div class="site">All ${total} sites placed</div><div class="sitemeta"><span class="note">Left in the box as reinforcements:</span></div>
+        <div class="leftover">${rows}</div><div></div>`;
     } else {
       const r = byName(ord[i]), n = setupNation(r);
       const photos = figPhotos(r.setup, n);
@@ -1564,7 +1570,7 @@ a.fixlink:hover { text-decoration: underline; }
     if (to < 0 || to >= ord.length || from === to) return;
     const curName = ord[st.i[st.side]];
     const [x] = ord.splice(from, 1); ord.splice(to, 0, x);
-    custom[okey()] = ord; store.set("wotr-setup-order3", custom);
+    custom[okey()] = ord; store.set("wotr-setup-order4", custom);
     if (curName) st.i[st.side] = ord.indexOf(curName);
     drawSetup();
   }
@@ -1796,7 +1802,7 @@ a.fixlink:hover { text-decoration: underline; }
   }
 
   /* ================================================================ tabs */
-  const TABS = FINAL ? ["cards", "map", "setup", "politics", "nations"] : ["cards", "map", "setup", "politics", "nations", "notes"];
+  const TABS = FINAL ? ["cards", "map", "setup", "politics"] : ["cards", "map", "setup", "politics", "nations", "notes"];
   let activeTab = null;
   function showTab() {
     const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";

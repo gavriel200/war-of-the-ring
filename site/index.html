@@ -27,7 +27,7 @@
       <a role="tab" href="#map" data-tab="map">Map</a>
       <a role="tab" href="#setup" data-tab="setup">Setup</a>
       <a role="tab" href="#politics" data-tab="politics">Politics</a>
-      <a role="tab" href="#nations" data-tab="nations">Nations</a>
+      <a role="tab" href="#nations" data-tab="nations" class="study-only">Nations</a>
       <a role="tab" href="#notes" data-tab="notes" class="study-only">Notes</a>
     </nav>
   </div>
@@ -110,10 +110,6 @@
             <button id="sp-fp" aria-pressed="true">Free Peoples</button>
             <button id="sp-sh" aria-pressed="false">Shadow</button>
           </div>
-          <div class="seg" role="group" aria-label="Order">
-            <button id="so-map" aria-pressed="true">By map</button>
-            <button id="so-nation" aria-pressed="false">By nation</button>
-          </div>
         </div>
       </div>
       <div class="setupgrid">
@@ -127,7 +123,7 @@
         </div>
         <div class="panel stepcard" id="stepcard"></div>
       </div>
-      <div class="setup-lower">
+      <div class="setup-lower study-only">
         <div class="panel pad">
           <div class="rowhead"><h3>Placement order</h3><button class="btn small" id="order-reset">Restore default order</button></div>
           <p class="note" id="order-note"></p>
