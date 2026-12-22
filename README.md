@@ -44,10 +44,10 @@ Preview locally: `python -m http.server -d dist 8000`, then open http://localhos
 
 ## Publishing
 
-The `gh-pages` branch holds the contents of `dist/` and is served by GitHub Pages. To update it after a rebuild:
+`tools/build_site.py` writes two copies: `dist/` (an HTML fragment for the Claude artifact host) and `pages/` (a complete HTML document for GitHub Pages). To rebuild and deploy `pages/` to the `gh-pages` branch:
 
 ```
-git subtree push --prefix dist origin gh-pages
+bash tools/deploy_pages.sh
 ```
 
 ## Editing
