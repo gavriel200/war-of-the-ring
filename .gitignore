@@ -1,0 +1,5 @@
+scratch/
+__pycache__/
+*.pyc
+# Ares Games' copyrighted source PDFs: download them yourself (see README)
+*.pdf

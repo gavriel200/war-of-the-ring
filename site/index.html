@@ -1,0 +1,292 @@
+<meta charset="utf-8">
+<title>War of the Ring Clarity Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- colour-vision deficiency simulation (Machado et al. 2009, severity 1.0) -->
+    <filter id="cvd-prot"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-deut"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-trit"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand">
+      <span class="kicker">War of the Ring · Second Edition</span>
+      <h1>Clarity Kit</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <a role="tab" href="#cards" data-tab="cards">Cards</a>
+      <a role="tab" href="#map" data-tab="map">Map</a>
+      <a role="tab" href="#setup" data-tab="setup">Setup</a>
+      <a role="tab" href="#politics" data-tab="politics">Politics</a>
+      <a role="tab" href="#nations" data-tab="nations">Nations</a>
+      <a role="tab" href="#notes" data-tab="notes">Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= CARDS ======================= -->
+  <section class="tabpanel" id="tab-cards" role="tabpanel" aria-label="Cards">
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>The cards</h2>
+          <p class="lede">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</p>
+        </div>
+        <div class="ctl-row">
+          <div class="seg" role="group" aria-label="Gallery shows">
+            <button id="g-new" aria-pressed="true">Redesign</button>
+            <button id="g-old" aria-pressed="false">Printed</button>
+          </div>
+          <label class="rng">Size <input type="range" id="gsize" min="150" max="280" value="190" aria-label="Card size in gallery"></label>
+        </div>
+      </div>
+      <details class="panel stylebox" id="stylebox" open>
+        <summary><span>Card style</span><span class="note" id="stylesum"></span></summary>
+        <div class="styleopts" id="styleopts"></div>
+      </details>
+      <div class="filterbar">
+        <input type="search" id="q" placeholder="Search titles and text" aria-label="Search cards">
+        <div class="filters" id="filters"></div>
+        <span class="count" id="gcount"></span>
+      </div>
+      <div id="gallery"></div>
+    </div>
+  </section>
+
+  <!-- ======================= MAP ======================= -->
+  <section class="tabpanel" id="tab-map" role="tabpanel" aria-label="Map" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Map finder</h2>
+          <p class="lede">Search any of the 105 regions, or select one on the board. Select it again to clear it. Drag to pan when zoomed in; the scroll wheel zooms.</p>
+        </div>
+      </div>
+      <div class="finder">
+        <div class="stack">
+          <div class="ctl-row">
+            <label class="rng">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
+            <label class="chk"><input type="checkbox" id="lab-all" checked> Labels</label>
+            <label class="chk"><input type="checkbox" id="lab-tint"> Nation colours</label>
+            <span class="zoomctl" role="group" aria-label="Zoom"><button class="btn" id="map-out" aria-label="Zoom out">−</button><button class="btn" id="map-in" aria-label="Zoom in">+</button></span>
+            <button class="btn" id="map-reset">Whole board</button>
+            <button class="btn" id="map-clear">Clear selection</button>
+          </div>
+          <div class="boardwrap" id="mapboard"></div>
+        </div>
+        <div class="stack">
+          <div class="combo">
+            <input id="mapq" role="combobox" aria-expanded="false" aria-controls="mapq-list" aria-autocomplete="list" placeholder="Find a region, e.g. Erech">
+            <ul id="mapq-list" role="listbox" hidden></ul>
+          </div>
+          <div class="panel info" id="mapinfo"></div>
+        </div>
+      </div>
+      <h3 class="subh">Region index</h3>
+      <div class="index" id="regindex"></div>
+    </div>
+  </section>
+
+  <!-- ======================= SETUP ======================= -->
+  <section class="tabpanel" id="tab-setup" role="tabpanel" aria-label="Setup" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Army setup, one site at a time</h2>
+          <p class="lede">Pick a player, then step through. The board zooms to each site and shows the actual miniatures that go there. Press ← and → to move between sites; the Back and Next buttons stay in place.</p>
+        </div>
+        <div class="ctl-row">
+          <div class="seg" role="group" aria-label="Player">
+            <button id="sp-fp" aria-pressed="true">Free Peoples</button>
+            <button id="sp-sh" aria-pressed="false">Shadow</button>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button id="so-map" aria-pressed="true">By map</button>
+            <button id="so-nation" aria-pressed="false">By nation</button>
+          </div>
+        </div>
+      </div>
+      <div class="setupgrid">
+        <div class="stack">
+          <div class="boardwrap" id="setupboard"></div>
+          <div class="ctl-row">
+            <button class="btn" id="setup-overview">Show whole board</button>
+            <button class="btn" id="setup-reset">Start this player over</button>
+            <span class="hint" id="setup-hint"></span>
+          </div>
+        </div>
+        <div class="panel stepcard" id="stepcard"></div>
+      </div>
+      <div class="setup-lower">
+        <div class="panel pad">
+          <div class="rowhead"><h3>Placement order</h3><button class="btn small" id="order-reset">Restore default order</button></div>
+          <p class="note" id="order-note"></p>
+          <ol class="orderlist" id="orderlist"></ol>
+        </div>
+        <div class="stack">
+          <div class="panel pad">
+            <h3>Figures to pull per nation</h3>
+            <div class="tablewrap"><table class="tray" id="tray"></table></div>
+          </div>
+          <div class="panel pad">
+            <h3>Rest of setup</h3>
+            <p class="note">Ticks are saved in this browser only.</p>
+            <ul class="checklist" id="checklist"></ul>
+          </div>
+        </div>
+      </div>
+      <details class="panel pad before-block">
+        <summary>Compare with the rulebook's setup diagram</summary>
+        <img src="img/before_setup.jpg" alt="The rulebook's Army Setup spread: blue numbers 1–19 and red numbers 1–16 scattered across the map, with unit lists in columns at both page edges" loading="lazy">
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= POLITICS ======================= -->
+  <section class="tabpanel" id="tab-politics" role="tabpanel" aria-label="Political Track" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Political Track</h2>
+          <p class="lede">Select a nation, then move it with the big buttons, or drag it along the track. The game's rules are checked on every move.</p>
+        </div>
+        <div class="ctl-row">
+          <button class="btn" id="pt-undo">Undo</button>
+          <button class="btn" id="pt-reset">Starting positions</button>
+        </div>
+      </div>
+      <div class="panel pt" id="ptrack"></div>
+      <div class="panel ptbar" id="ptbar"></div>
+      <p class="ptlast" id="ptlast" role="status" aria-live="polite"></p>
+      <details class="panel pad ptmore">
+        <summary>What moves a nation in the game</summary>
+        <div class="ptmore-in">
+          <div id="ptactions"></div>
+          <div class="stack">
+            <div>
+              <h3>Cards in play</h3>
+              <label class="switch"><input type="checkbox" id="c-threats"><span><b>Threats and Promises</b> Free Peoples can't use a Muster die on a passive nation.</span></label>
+              <label class="switch"><input type="checkbox" id="c-worm"><span><b>Wormtongue</b> Rohan activates only by a Companion, the Fellowship in Edoras or Helm's Deep, or an attack there.</span></label>
+            </div>
+            <div>
+              <h3>History</h3>
+              <ul class="log" id="ptlog"></ul>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="panel pad before-block">
+        <summary>Compare with the printed track</summary>
+        <img src="img/before_political.jpg" alt="The printed Political Track: four stacked parchment boxes with small round nation counters" style="max-width:140px">
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= NATIONS ======================= -->
+  <section class="tabpanel" id="tab-nations" role="tabpanel" aria-label="Nations" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Nations &amp; icons</h2>
+          <p class="lede">Every nation keeps its familiar hue and gains an icon and a two-letter code, so colour is never the only cue.</p>
+        </div>
+      </div>
+      <div class="nations" id="natlist"></div>
+      <div class="panel cvd" id="cvd">
+        <div class="ctl-row">
+          <span class="kicker">See as</span>
+          <div class="seg" role="group" aria-label="Colour vision simulation" id="cvdseg">
+            <button data-cvd="none" aria-pressed="true">Typical</button>
+            <button data-cvd="deut" aria-pressed="false">Deuteranopia</button>
+            <button data-cvd="prot" aria-pressed="false">Protanopia</button>
+            <button data-cvd="trit" aria-pressed="false">Tritanopia</button>
+            <button data-cvd="mono" aria-pressed="false">Greyscale</button>
+          </div>
+        </div>
+        <div class="cvdrow"><span class="kicker">Printed board</span><div class="swatches sim-target" id="sw-orig"></div></div>
+        <div class="cvdrow"><span class="kicker">Redesign</span><div class="swatches sim-target" id="sw-new"></div></div>
+      </div>
+      <h3 class="subh">Icons on the redesigned cards</h3>
+      <div class="icongrid" id="icongrid"></div>
+    </div>
+  </section>
+
+  <!-- ======================= NOTES ======================= -->
+  <section class="tabpanel" id="tab-notes" role="tabpanel" aria-label="Notes" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Why these changes</h2>
+          <p class="lede">The usability problems behind the redesign, gathered from the rulebook (v24.1), the 2025 Card Text Reference, the board and published reviews. Severity is how often an issue costs time or causes a rules mistake.</p>
+        </div>
+      </div>
+      <div class="audit">
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Cards</span></header><h3>Two cards in one, with no signal</h3><p>The Event text and the Combat text share one field and one type style. Nothing says the halves are alternatives.</p><a class="fixlink" href="#cards">Fix: separate battle zone with an “or in battle” divider</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Cards</span></header><h3>Requirements look like effects</h3><p>“Play if…” is bold body text directly above the effect, so players resolve before checking.</p><a class="fixlink" href="#cards">Fix: a “Requires” lead-in, set apart</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Cards</span></header><h3>Table cards hide how they leave</h3><p>Cards that stay in play end with a small italic discard rule.</p><a class="fixlink" href="#cards">Fix: “Stays on the table” ribbon, “While in play” and “Leaves play” paragraphs</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Wording</span></header><h3>Numbers spelled out, long constructions</h3><p>“Roll three dice and score one hit for each result of 5+”, “one Combat die less (to a minimum of one)”, and “his” for both players.</p><a class="fixlink" href="#cards">Fix: digits, die glyphs, plain wording</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Map</span></header><h3>105 region names, one tiny script</h3><p>Every name uses the same small calligraphic face, and starting miniatures cover many of them.</p><a class="fixlink" href="#map">Fix: Map finder with grid, search and labels</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Map + Cards</span></header><h3>Cards name places with no hint where</h3><p>Erech, Lamedon, Carrock, Trollshaws, Ettenmoors, Mount Gram… new players scan the whole board.</p><a class="fixlink" href="#cards">Fix: grid references and a zoomed board inset on the card</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Map</span></header><h3>No coordinate system</h3><p>The board has no grid, so neither rules nor cards can say “look here”.</p><a class="fixlink" href="#map">Fix: A–N × 1–10 grid</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Setup</span></header><h3>Two counting sequences share the same numbers</h3><p>Free Peoples sites are 1–19 in blue and Shadow sites 1–16 in red, so 1–16 each appear twice on the map.</p><a class="fixlink" href="#setup">Fix: one player at a time, F and S step numbers</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Setup</span></header><h3>Numbering follows nations, not the map</h3><p>Free Peoples 1 → 2 → 3 is Erebor → Ered Luin → Iron Hills: north-east, far west, north-east again.</p><a class="fixlink" href="#setup">Fix: a geographic sweep, with nation order as an option</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Setup</span></header><h3>Unit counts live in a side list</h3><p>Read a number on the map, find it in a column at the page edge, read the units, look back. 35 round trips.</p><a class="fixlink" href="#setup">Fix: photos of the actual miniatures at each site</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Politics</span></header><h3>Passive vs active is a tiny colour flip</h3><p>A nation's state is the grey or light-blue side of a small counter covered in portrait art.</p><a class="fixlink" href="#politics">Fix: solid vs hollow tokens with a state label</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Politics</span></header><h3>The “At War” gate is invisible</h3><p>A passive nation can never enter At War, but only the rulebook says so.</p><a class="fixlink" href="#politics">Fix: a drawn lock, enforced when you drag</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Nations</span></header><h3>Nation colours collide for colour-blind players</h3><p>Light green, dark green, brown, red and orange are the classic red-green confusion set, shown only as thin border lines.</p><a class="fixlink" href="#nations">Fix: icon + colour + code</a></article>
+        <article class="panel issue"><header><span class="sev lo">Low</span><span class="area">Reference</span></header><h3>Typos in the official Card Text Reference</h3><p>v.2025-01-11 has “Mithril Coat and <em>String</em>”, “<em>Eleven</em> Rope”, Gimli's “maximum of <em>15</em> Combat dice”, “<em>Gondar</em>”, “<em>Aragom</em>”, “<em>Isuldur</em>” and the Witch-king's missing Level.</p><span class="fixlink">Fixed in the extracted data</span></article>
+      </div>
+
+      <h3 class="subh">How it's built</h3>
+      <div class="pipeline">
+        <div class="panel pipe"><b>tools/extract_cards.py</b><p>Parses the Card Text Reference by font into 110 structured cards, fixes its typos and adds each card's type.</p></div>
+        <div class="panel pipe"><b>tools/extract_board.py</b><p>Takes the clean board art out of the rulebook (its setup numbers are vector overlays) and crops the “before” images.</p></div>
+        <div class="panel pipe"><b>tools/extract_icons.py</b><p>Converts the rulebook's vector Action-die icons to SVG, and extracts the miniature photos, Political counters and Hunt tiles.</p></div>
+        <div class="panel pipe"><b>tools/build_regions.py</b><p>Fits open region data to the board with 105 hand-read anchors and adds grid references.</p></div>
+        <div class="panel pipe"><b>tools/trace_regions.py</b><p>Traces each region's real outline from the board art with a seeded watershed that stops on the printed borders.</p></div>
+        <div class="panel pipe"><b>site/data/wording.json</b><p>Hand-written plain rewrites for the 20 hardest cards. Other cards use automatic wording rules.</p></div>
+        <div class="panel pipe"><b>tools/build_site.py</b><p>Inlines styles and script into one page in <i>dist/</i>, beside its data and images.</p></div>
+      </div>
+      <p class="sources">Sources: <a href="https://fuzzyllamareviews.com/2019/09/27/war-of-the-ring-second-edition/" target="_blank" rel="noopener">Fuzzy Llama review</a>, <a href="https://boardgamegeek.com/boardgame/115746/war-of-the-ring-second-edition" target="_blank" rel="noopener">BoardGameGeek</a> and <a href="https://www.tabletopatlas.com/game/war-of-the-ring-second-edition" target="_blank" rel="noopener">Tabletop Atlas</a> (110 cards, 67 × 120 mm). Region data from <a href="https://github.com/johnchampaign/war-of-the-ring" target="_blank" rel="noopener">johnchampaign/war-of-the-ring</a> (MIT), whose outlines trace back to <a href="https://github.com/SirMartin/WarOfRingMap" target="_blank" rel="noopener">SirMartin/WarOfRingMap</a>. Board art and card text © Ares Games / Sophisticated Games, used here for a private usability study. Not affiliated with Ares Games, Sophisticated Games or Middle-earth Enterprises.</p>
+    </div>
+  </section>
+</main>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title" hidden>
+  <div class="zoom-in">
+    <header class="zoom-head">
+      <button class="iconbtn" id="z-prev" aria-label="Previous card">‹</button>
+      <h2 id="zoom-title"></h2>
+      <button class="iconbtn" id="z-next" aria-label="Next card">›</button>
+      <button class="iconbtn close" id="z-close" aria-label="Close">×</button>
+    </header>
+    <div class="ctl-row zoom-ctl">
+      <div class="seg" role="group" aria-label="Compare mode">
+        <button id="m-side" aria-pressed="true">Side by side</button>
+        <button id="m-swipe" aria-pressed="false">Swipe</button>
+        <button id="m-new" aria-pressed="false">Redesign only</button>
+        <button id="m-all" aria-pressed="false">All designs</button>
+      </div>
+      <div class="seg" role="group" aria-label="Wording">
+        <button id="w-plain" aria-pressed="true">Plain wording</button>
+        <button id="w-official" aria-pressed="false">Official wording</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="actual"> Actual size</label>
+    </div>
+    <div class="zoom-body">
+      <div id="pair" class="pair"></div>
+      <div class="notes" id="notes"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
