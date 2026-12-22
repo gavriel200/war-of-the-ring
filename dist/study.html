@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A fan usability redesign of War of the Ring 2E: all 110 cards, a map finder, step-by-step setup and the Political Track.">
+<meta charset="utf-8">
+<meta name="wotr-mode" content="study">
+<title>War of the Ring Clarity Kit: Design Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* Layout concept: a map table. The app chrome is quiet (paper and walnut, engraved headings) so the
+   printed objects (cards, board, tokens, miniatures) carry the colour. Cards keep fixed print colours in both themes. */
+:root {
+  --paper: #ebe5d7; --paper-2: #e0d8c5; --panel: #f7f2e6; --ink: #221c15; --ink-2: #5b5044; --ink-3: #887c6b; --line: #d0c5ad;
+  --gold: #8c6a1c; --gold-soft: #f0e2b8; --fp: #1f4d68; --fp-soft: #d6e4ea; --sh: #80261a; --sh-soft: #f1dbd2;
+  --ok: #3c6b2f; --warn: #9a5b00; --bad: #a3261b;
+  --shadow: 0 1px 2px rgb(40 30 10 / .1), 0 10px 30px rgb(40 30 10 / .12);
+
+  /* print colours, sampled from real cards: identical in both themes */
+  --rfp-frame: #2f7183; --rfp-frame-2: #4f93a6; --rfp-body: #b2c4cc; --rfp-body-2: #9fb2bb;
+  --rsh-frame: #82301f; --rsh-frame-2: #a8462a; --rsh-body: #c88866; --rsh-body-2: #b7785c;
+  --c-parch: #f4ecd6; --c-parch-2: #e8dab6; --c-ink: #1f1a14; --c-ink-2: #5d4f3e; --c-gold: #c8a45a;
+  --corr: #b3261e;
+  --orig-ink: #1f2226;
+
+  --n-dwarves: #8a5530; --n-elves: #2a9d78; --n-gondor: #2b3f91; --n-north: #3f97d1;
+  --n-rohan: #55781f; --n-isengard: #d6b32a; --n-sauron: #b1261c; --n-southrons: #df7a1c; --n-neutral: #8d8a80;
+
+  --f-display: "Cinzel", "Trajan Pro", "Palatino Linotype", Georgia, serif;
+  --f-book: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+  --f-ui: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .2 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 -.18'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>");
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16120e; --paper-2: #201a14; --panel: #271f18; --ink: #efe5d0; --ink-2: #c1b399; --ink-3: #8d8170; --line: #3d3227;
+    --gold: #d8b464; --gold-soft: #3a2e15; --fp: #92c3da; --fp-soft: #1b2b32; --sh: #ec947d; --sh-soft: #3a1f18;
+    --ok: #8cc47a; --warn: #e3a64a; --bad: #ef7d6f; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16120e; --paper-2: #201a14; --panel: #271f18; --ink: #efe5d0; --ink-2: #c1b399; --ink-3: #8d8170; --line: #3d3227;
+  --gold: #d8b464; --gold-soft: #3a2e15; --fp: #92c3da; --fp-soft: #1b2b32; --sh: #ec947d; --sh-soft: #3a1f18;
+  --ok: #8cc47a; --warn: #e3a64a; --bad: #ef7d6f; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* two builds of one page: the finished kit (html.final) and the design study (study.html) */
+.final .study-only, :root:not(.final) .final-only { display: none !important; }
+.foot { padding-block: 30px 50px; color: var(--ink-3); font-size: .88rem; border-top: 1px solid var(--line); }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.foot a { color: var(--gold); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--f-ui); }
+img { max-width: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--panel); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .02em; }
+h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; }
+a { color: var(--fp); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kicker { font: 600 .72rem/1.2 var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.lede { color: var(--ink-2); max-width: 64ch; }
+.note { color: var(--ink-3); font-size: .9rem; }
+.hint { color: var(--ink-3); font-size: .88rem; }
+.stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+.pad { padding: 16px; display: grid; gap: 10px; align-content: start; }
+.subh { margin: 30px 0 12px; }
+.rowhead { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+
+/* ---------- top bar + tabs ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--panel); border-bottom: 1px solid var(--line); }
+.topin { display: flex; align-items: center; gap: 24px; padding-block: 10px; flex-wrap: wrap; }
+.brand h1 { font-size: 1.35rem; line-height: 1; }
+.brand .kicker { display: block; margin-bottom: 3px; font-size: .62rem; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.tabs a { flex: none; text-decoration: none; color: var(--ink-2); padding: 8px 14px; border-radius: 8px; font: 600 .86rem var(--f-display); letter-spacing: .06em; position: relative; }
+.tabs a:hover { color: var(--ink); background: var(--paper-2); }
+.tabs a[aria-selected="true"] { color: var(--ink); }
+.tabs a[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 1px; height: 2px; background: var(--gold); border-radius: 2px; }
+@media (max-width: 720px) { .topin { gap: 6px; } .tabs { margin-left: 0; width: 100%; } }
+.tabpanel { padding-block: 26px 70px; }
+.phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+.phead > div:first-child { display: grid; gap: 6px; }
+
+/* ---------- controls ---------- */
+.ctl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--paper-2); border-radius: 9px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-weight: 700; font-size: .92rem; }
+.btn:hover:not(:disabled) { border-color: var(--gold); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.small { padding: 4px 10px; font-size: .82rem; }
+.zoomctl { display: inline-flex; gap: 4px; }
+.zoomctl .btn { width: 36px; padding: 6px 0; font-size: 1.1rem; line-height: 1; }
+.rng { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink-2); }
+.rng input { accent-color: var(--gold); width: 130px; }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: .92rem; color: var(--ink-2); }
+.chk input, .switch input { accent-color: var(--gold); }
+
+/* ---------- card style panel ---------- */
+.stylebox { margin-bottom: 14px; }
+.stylebox summary { cursor: pointer; padding: 12px 16px; font: 700 .9rem var(--f-display); letter-spacing: .06em; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.stylebox summary .note { font: 500 .85rem var(--f-ui); letter-spacing: 0; }
+.styleopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px 22px; padding: 0 16px 16px; }
+.opt { display: grid; gap: 5px; align-content: start; }
+.opt > span { font: 700 .68rem var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.opt .seg button { font-size: .84rem; padding: 5px 10px; }
+
+/* ---------- gallery ---------- */
+.filterbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.filterbar input[type="search"] { flex: 1 1 220px; max-width: 320px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipbtn { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 4px 11px; cursor: pointer; font-size: .84rem; font-weight: 700; color: var(--ink-2); }
+.chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.count { font-size: .88rem; color: var(--ink-3); margin-left: auto; }
+.ghead { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.ghead h3 { font-size: 1.05rem; }
+.ghead span { color: var(--ink-3); font-size: .88rem; }
+.ghead .side { width: 12px; height: 12px; border-radius: 3px; transform: translateY(1px); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gw, 190px), 1fr)); gap: 18px 16px; }
+.gitem { border: 0; padding: 0; background: none; cursor: zoom-in; display: grid; gap: 6px; text-align: left; border-radius: 4.5%; }
+.gitem .cardbox { width: 100%; transition: transform .18s ease; }
+.gitem:hover .cardbox, .gitem:focus-visible .cardbox { transform: translateY(-3px); }
+.gitem .cap { font-size: .8rem; color: var(--ink-3); padding-inline: 4px; }
+
+/* ---------- zoom dialog ---------- */
+.zoom { position: fixed; inset: 0; z-index: 50; background: rgb(18 13 8 / .72); backdrop-filter: blur(3px); display: grid; place-items: center; padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+.zoom-in { background: var(--paper); border-radius: 14px; width: min(1240px, 100%); max-height: 100%; overflow: auto; box-shadow: 0 20px 60px rgb(0 0 0 / .5); display: grid; gap: 12px; padding: 14px 18px 22px; }
+.zoom-head { display: flex; align-items: center; gap: 10px; }
+.zoom-head h2 { flex: 1; text-align: center; font-size: 1.3rem; }
+.iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-size: 1.4rem; line-height: 1; display: grid; place-items: center; flex: none; }
+.iconbtn:hover { border-color: var(--gold); }
+.zoom-ctl { justify-content: center; }
+.zoom-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
+.zoom-body.wide { grid-template-columns: minmax(0, 1fr); }
+.final .zoom-body { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) { .zoom-body { grid-template-columns: minmax(0, 1fr); } }
+.pair { display: flex; gap: clamp(12px, 2.5vw, 28px); justify-content: center; align-items: flex-start; flex-wrap: wrap; padding: 18px 8px; background: var(--paper-2); border-radius: var(--r); }
+.pair figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.pair figcaption { font: 600 .7rem var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
+.pair .cardbox { width: min(330px, 78vw); }
+.pair.all .cardbox { width: min(210px, 40vw); }
+.pair.all figure .btn { font-size: .78rem; padding: 4px 9px; }
+.actual .cardbox, .actual .swipe { width: 67mm !important; }
+.swipe { position: relative; width: min(330px, 78vw); aspect-ratio: 67 / 120; }
+.swipe .cardbox { position: absolute; inset: 0; width: 100% !important; }
+.swipe .after-layer { clip-path: inset(0 0 0 var(--cut, 50%)); }
+.swipe .handle { position: absolute; top: -6px; bottom: -6px; left: var(--cut, 50%); width: 2px; background: var(--gold); pointer-events: none; z-index: 3; }
+.swipe-range { width: min(330px, 78vw); accent-color: var(--gold); }
+.notes { display: grid; gap: 8px; font-size: .94rem; color: var(--ink-2); }
+.notes h3 { color: var(--ink); }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; }
+.notes b { color: var(--ink); }
+.linkish { border: 0; background: none; padding: 0; color: var(--fp); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; }
+
+/* =====================================================================
+   CARDS. Every size is in cqw of .cardbox, so a card scales as one object (67 x 120 mm).
+   ===================================================================== */
+.cardbox { aspect-ratio: 67 / 120; max-width: 100%; position: relative; container-type: inline-size; }
+.wc { position: absolute; inset: 0; border-radius: 4cqw; overflow: hidden; contain: layout paint; box-shadow: 0 1px 2px rgb(0 0 0 / .25), 0 8px 22px rgb(30 20 5 / .25); }
+
+/* --- PRINTED: close copy of the real layout and colours --- */
+.wc.orig { color: var(--orig-ink); font-family: Georgia, "Times New Roman", serif; padding: 5.4cqw; display: flex; flex-direction: column;
+  background: var(--mottle), radial-gradient(130% 90% at 50% 30%, var(--rfp-frame-2), var(--rfp-frame)); }
+.wc.orig.sh { background: var(--mottle), radial-gradient(130% 90% at 50% 30%, var(--rsh-frame-2), var(--rsh-frame)); }
+.wc.orig .obg { position: absolute; inset: 5.4cqw; border-radius: 1.2cqw; background: var(--grain), linear-gradient(180deg, var(--rfp-body), var(--rfp-body-2)); box-shadow: inset 0 0 0 .4cqw rgb(0 0 0 / .18); }
+.wc.orig.sh .obg { background: var(--grain), linear-gradient(180deg, var(--rsh-body), var(--rsh-body-2)); }
+.orig > :not(.obg) { position: relative; }
+.orig .ohead { display: flex; align-items: center; gap: 2cqw; padding: 2cqw 1.6cqw 1.6cqw; }
+.orig .otitle { flex: 1; font-variant: small-caps; font-weight: 700; font-size: 5.2cqw; line-height: 1.02; text-align: center; }
+.orig .obody { flex: 1 1 52%; overflow: hidden; font-size: calc(3.7cqw * var(--k, 1)); line-height: 1.2; display: flex; flex-direction: column; gap: 1.3cqw; padding: 0 2.4cqw; }
+.orig .ocombat { flex: 1 1 40%; overflow: hidden; border-top: .35cqw solid rgb(0 0 0 / .25); padding: 1.6cqw 2.4cqw 0; text-align: right; font-size: calc(3.7cqw * var(--k, 1)); line-height: 1.2; display: flex; flex-direction: column; gap: 1cqw; }
+.orig .octitle { display: flex; align-items: center; justify-content: flex-end; gap: 2cqw; font-variant: small-caps; font-weight: 700; font-size: 4.6cqw; }
+.orig .ofoot { display: flex; justify-content: space-between; font-size: 3cqw; padding: 1cqw 1.6cqw 0; font-weight: 700; }
+
+/* real die medallions (shared by printed layout and the designs) */
+.orb { width: 10.5cqw; height: 10.5cqw; border-radius: 50%; display: grid; place-items: center; flex: none; color: #1d1d1d;
+  background: radial-gradient(circle at 36% 30%, #ffffff, #dfe9ec 45%, #8fa9b3 100%); box-shadow: 0 0 0 .5cqw rgb(255 255 255 / .55), 0 .4cqw .8cqw rgb(0 0 0 / .35); }
+.sh .orb { background: radial-gradient(circle at 36% 30%, #fff5ec, #edc9b0 45%, #a8583a 100%); }
+.orb svg { width: 62%; height: 62%; }
+.orb.sm { width: 8cqw; height: 8cqw; }
+
+/* --- REDESIGNS: one structure, four looks (v-faithful, v-parch, v-banner, v-clean) --- */
+.wc.new { --frame: var(--rfp-frame); --frame2: var(--rfp-frame-2); --body: var(--rfp-body); --body2: var(--rfp-body-2); --acc: #17495a; --acc2: #2f7183; --cbg: rgb(255 255 255 / .2);
+  --ink: var(--c-ink); --ink2: #33424a; --rule: rgb(0 0 0 / .28); color: var(--ink); }
+.wc.new.sh { --frame: var(--rsh-frame); --frame2: var(--rsh-frame-2); --body: var(--rsh-body); --body2: var(--rsh-body-2); --acc: #6b1d10; --acc2: #8f2d18; --ink2: #4a2a1e; }
+.face { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; overflow: hidden; }
+.face.char { grid-template-rows: auto auto auto minmax(0, 1fr); }
+
+.hd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2cqw; align-items: center; }
+.tt { font: 700 calc(5.4cqw * var(--kt, 1))/1.02 var(--f-display); text-wrap: balance; text-align: center; }
+.tl { font: italic 500 2.9cqw/1.2 var(--f-book); color: var(--ink2); margin-top: .5cqw; text-align: center; }
+.split { display: flex; align-items: center; gap: 1.6cqw; padding: 1cqw 5cqw .6cqw; font: 600 2.3cqw var(--f-display); letter-spacing: .18em; text-transform: uppercase; color: var(--ink2); }
+.split::before, .split::after { content: ""; flex: 1; height: .3cqw; background: currentColor; opacity: .45; }
+.ev, .cb { overflow: hidden; display: flex; flex-direction: column; font-family: var(--f-book); }
+.ev { padding: 1.4cqw 5cqw 1.6cqw; gap: 1.7cqw; font-size: calc(4.1cqw * var(--k, 1)); line-height: 1.2; }
+.cb { padding: 1.8cqw 5cqw 1.4cqw; gap: 1.4cqw; font-size: calc(3.95cqw * var(--k, 1)); line-height: 1.2; }
+.lead { font: 700 .72em/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--acc2); margin-right: .55em; }
+.req { font-style: italic; padding-bottom: 1.4cqw; border-bottom: .3cqw dotted var(--rule); }
+.req .lead { font-style: normal; }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.2cqw; counter-reset: s; }
+ol.steps li { display: grid; grid-template-columns: 4.2cqw minmax(0, 1fr); gap: 1.2cqw; }
+ol.steps li::before { counter-increment: s; content: counter(s, upper-roman); font: 700 .78em/1.55 var(--f-display); color: var(--acc2); text-align: right; }
+ol.steps.one li { grid-template-columns: minmax(0, 1fr); }
+ol.steps.one li::before { display: none; }
+.whl, .end { padding-left: 2cqw; border-left: .7cqw solid var(--acc2); }
+.end { border-left-color: var(--c-gold); }
+.ribbon { align-self: flex-start; font: 700 2.4cqw/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--acc2); padding: 1.1cqw 3.4cqw 1.1cqw 2cqw; clip-path: polygon(0 0, 100% 0, calc(100% - 1.6cqw) 50%, 100% 100%, 0 100%); }
+.inset { margin-top: auto; align-self: center; width: 64%; }
+.inset svg { width: 100%; aspect-ratio: 16 / 9; border-radius: 1.2cqw; display: block; box-shadow: 0 0 0 .45cqw var(--c-ink), 0 0 0 .9cqw var(--c-gold); }
+.inset .rshape { stroke-linejoin: round; }
+.inset .dim { fill: rgb(10 8 4 / .5); }
+.tilebox { margin-top: auto; display: flex; align-items: center; gap: 3cqw; justify-content: center; }
+.tilebox .cap { font: italic 500 .8em/1.2 var(--f-book); color: var(--ink2); max-width: 40cqw; }
+.htile { width: 19cqw; aspect-ratio: 1; border-radius: 2cqw; position: relative; display: grid; place-items: center; box-shadow: 0 .5cqw 1.2cqw rgb(0 0 0 / .35), inset 0 0 0 .5cqw rgb(255 255 255 / .25); background: var(--grain), radial-gradient(circle at 40% 35%, #a5c3d0, #7ea7bb 70%, #658fa3); }
+.htile.sh { background: var(--grain), radial-gradient(circle at 40% 35%, #c37061, #a0524b 70%, #823a34); }
+.htile img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.htile b { font: 700 9.5cqw/1 var(--f-display); color: #f3cc3a; text-shadow: 0 .3cqw 0 #6a4a00, 0 0 .8cqw rgb(0 0 0 / .45); display: block; text-align: center; transform: translateY(.06em); }
+.htile.has-ic b, .htile.has-ic .big { transform: translateY(-1.6cqw); }
+.htile .ic { position: absolute; bottom: 1.2cqw; left: 0; right: 0; display: flex; gap: .8cqw; justify-content: center; }
+.htile .ic i { width: 4.4cqw; height: 4.4cqw; border-radius: .8cqw; background: #f1e4c6; color: #6b1d10; display: grid; place-items: center; font-style: normal; }
+.htile .ic svg { width: 80%; height: 80%; }
+.htile .big svg { width: 11cqw; height: 11cqw; color: #f3cc3a; filter: drop-shadow(0 .3cqw 0 #6a4a00); }
+.cbh { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2.2cqw; align-items: center; }
+.shield { width: 9.2cqw; height: 10.6cqw; position: relative; display: grid; place-items: center; }
+.shield svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shield b { position: relative; font: 700 4.6cqw/1 var(--f-display); color: #fff; margin-top: -1cqw; }
+.cbt { font: 700 4.5cqw/1.05 var(--f-display); }
+.cbt small { display: block; font: italic 500 2.7cqw/1.3 var(--f-book); color: var(--ink2); }
+.acts { margin-top: auto; display: grid; gap: .8cqw; padding-top: 1cqw; }
+.acts .rail { display: flex; align-items: center; justify-content: space-between; position: relative; padding: 0 1cqw; }
+.acts .rail::before { content: ""; position: absolute; left: 1cqw; right: 1cqw; top: 50%; height: .3cqw; background: var(--rule); }
+.acts .rail i { position: relative; width: 2.6cqw; height: 2.6cqw; transform: rotate(45deg); background: var(--body); border: .35cqw solid var(--rule); }
+.acts .rail i.on { background: var(--acc2); border-color: var(--acc); box-shadow: 0 0 0 .5cqw rgb(200 164 90 / .6); }
+.acts .cap { font: italic 500 2.7cqw/1.2 var(--f-book); color: var(--ink2); text-align: center; }
+.acts .cap b { font: 700 .82em var(--f-display); letter-spacing: .06em; color: var(--acc2); font-style: normal; text-transform: uppercase; }
+.ft { display: flex; justify-content: space-between; align-items: center; padding: 0 5cqw 3.4cqw; font: 700 2.7cqw var(--f-display); color: var(--ink2); }
+
+/* character cards */
+.portrait { width: 15cqw; height: 15cqw; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: radial-gradient(circle at 40% 30%, #f6f1e4, #b9b2a2); box-shadow: 0 0 0 .5cqw var(--c-gold), 0 .4cqw 1cqw rgb(0 0 0 / .35); }
+.stats { display: flex; justify-content: center; margin: .4cqw 7cqw 1.6cqw; border-top: .3cqw solid var(--rule); border-bottom: .3cqw solid var(--rule); }
+.stat { flex: 1; display: grid; justify-items: center; gap: .2cqw; padding: 1.2cqw 0 1cqw; }
+.stat + .stat { border-left: .3cqw solid var(--rule); }
+.stat b { font: 700 6.4cqw/1 var(--f-display); color: var(--acc); }
+.stat small { font: 600 2.15cqw var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); }
+.activates { text-align: center; padding: 0 5cqw 2cqw; font: italic 500 4.3cqw/1.3 var(--f-book); color: var(--ink2); }
+.activates .tk-nat { font-style: normal; color: var(--ink); }
+.abil .lead { display: block; margin-bottom: .5cqw; }
+
+/* ---- design 1: Faithful+ (real frame, real colours, clearer inside) ---- */
+.v-faithful { background: var(--mottle), radial-gradient(130% 90% at 50% 30%, var(--frame2), var(--frame)); }
+.v-faithful .face { inset: 4.6cqw; border-radius: 1.4cqw; background: var(--grain), linear-gradient(180deg, var(--body), var(--body2)); box-shadow: inset 0 0 0 .4cqw rgb(0 0 0 / .2), 0 0 0 .5cqw rgb(255 255 255 / .18); }
+.v-faithful .hd { padding: 2.2cqw 2cqw 1cqw; }
+.v-faithful .cb { border-top: .35cqw solid var(--rule); background: rgb(255 255 255 / .12); }
+.v-faithful .split { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+.v-faithful .ft { padding: 0 2.6cqw 1.6cqw; }
+.v-faithful .req, .v-faithful .whl, .v-faithful .end { background: rgb(255 255 255 / .22); border-radius: 1cqw; padding: 1.1cqw 1.8cqw; border-bottom: 0; }
+.v-faithful .whl, .v-faithful .end { border-left: .7cqw solid var(--acc2); }
+.v-faithful .end { border-left-color: #8a6a1c; }
+.v-faithful .acts .rail i { background: var(--body2); }
+
+/* ---- design 2: Parchment (parchment sheet inside the faction frame) ---- */
+.v-parch { background: var(--grain), linear-gradient(160deg, var(--frame2), var(--frame) 55%, var(--frame2)); --body: var(--c-parch); --ink2: var(--c-ink-2); --rule: rgb(110 93 69 / .45); }
+.v-parch .face { inset: 2.7cqw; border-radius: 2.4cqw; background: var(--grain), radial-gradient(130% 90% at 50% 20%, var(--c-parch) 55%, var(--c-parch-2));
+  box-shadow: inset 0 0 0 .45cqw var(--c-gold), inset 0 0 0 1.1cqw var(--c-parch), inset 0 0 0 1.35cqw rgb(200 164 90 / .55); }
+.v-parch .hd { padding: 3.8cqw 3.8cqw 1cqw; }
+.v-parch .cb { background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--body2) 35%, var(--c-parch)), color-mix(in srgb, var(--body2) 55%, var(--c-parch))); border-top: .35cqw solid rgb(200 164 90 / .7); }
+.v-parch .ft { padding-bottom: 3.6cqw; }
+
+/* ---- design 3: Banner (bold coloured title band, light body) ---- */
+.v-banner { background: #f7f4ec; --body: #f7f4ec; --ink2: #555; --rule: rgb(0 0 0 / .2); }
+.v-banner .face { inset: 0; }
+.v-banner .hd { background: var(--grain), linear-gradient(90deg, var(--frame), var(--frame2)); color: #fff; padding: 3cqw 3cqw 2.6cqw; }
+.v-banner .hd .tl { color: rgb(255 255 255 / .82); }
+.v-banner .orb { background: rgb(255 255 255 / .92); box-shadow: none; }
+.v-banner .split { background: var(--frame); color: #fff; padding: 1cqw 5cqw; margin-top: 1cqw; }
+.v-banner .split::before, .v-banner .split::after { opacity: .5; }
+.v-banner .cb { background: color-mix(in srgb, var(--body2) 30%, #f7f4ec); }
+.v-banner .ft { background: color-mix(in srgb, var(--body2) 30%, #f7f4ec); padding-top: 1cqw; }
+
+/* ---- design 4: Clean (maximum legibility: white, sans, thin colour rule) ---- */
+.v-clean { background: #fcfbf7; --body: #fcfbf7; --ink2: #5a5a5a; --rule: rgb(0 0 0 / .18); box-shadow: inset 0 2.2cqw 0 var(--frame), 0 1px 2px rgb(0 0 0 / .25), 0 8px 22px rgb(30 20 5 / .2); }
+.v-clean .hd { padding: 4.6cqw 3.6cqw 1.4cqw; }
+.v-clean .tt { font-family: var(--f-ui); font-weight: 800; letter-spacing: 0; font-size: calc(5.6cqw * var(--kt, 1)); }
+.v-clean .ev, .v-clean .cb { font-family: var(--f-ui); }
+.v-clean .ev { font-size: calc(4cqw * var(--k, 1)); }
+.v-clean .cb { font-size: calc(3.85cqw * var(--k, 1)); background: color-mix(in srgb, var(--body2) 22%, #fcfbf7); border-top: .3cqw solid var(--rule); }
+.v-clean .req { font-style: normal; }
+.v-clean .orb { box-shadow: none; background: color-mix(in srgb, var(--body2) 40%, #fff); }
+.v-clean .cbt { font-family: var(--f-ui); font-weight: 800; letter-spacing: 0; }
+.v-clean .ft { background: color-mix(in srgb, var(--body2) 22%, #fcfbf7); padding-top: 1cqw; }
+
+/* ---- inline tokens in card text ---- */
+.tk-place { font-weight: 700; white-space: nowrap; border-radius: .7cqw; padding: 0 .5cqw; }
+.tp-tint .tk-place { background: color-mix(in srgb, var(--nc, #8d8a80) 30%, transparent); box-shadow: inset 0 -.4cqw 0 var(--nc, #8d8a80); }
+.tp-line .tk-place { border-bottom: .35cqw dotted currentColor; border-radius: 0; padding: 0; }
+.tk-place sup { font: 700 .58em var(--f-display); margin-left: .3cqw; }
+.tk-nat { font-weight: 700; white-space: nowrap; border-radius: .7cqw; padding: 0 .6cqw; background: color-mix(in srgb, var(--nc) 30%, transparent); box-shadow: inset 0 -.4cqw 0 var(--nc); }
+.tk-who { font-weight: 700; white-space: nowrap; }
+.tn-tint .tk-who, .tn-icon .tk-who { border-radius: .7cqw; padding: 0 .5cqw; }
+.tn-tint .tk-who.fpw, .tn-icon .tk-who.fpw { background: rgb(47 113 131 / .2); }
+.tn-tint .tk-who.shw, .tn-icon .tk-who.shw { background: rgb(130 48 31 / .2); }
+.tn-off .tk-who { font-weight: inherit; background: none; padding: 0; }
+/* nation icon: plain black symbol beside the name, inside the soft nation-colour highlight */
+.tk-nat .ni { display: inline-block; color: #141210; margin-right: .2em; }
+.tk-nat .ni svg { width: .92em; height: .92em; vertical-align: -.12em; }
+.tk-nat .ni.wotw svg { width: .8em; height: 1em; color: #0f3d52; }
+/* die faces named in the text: the real Action-die icon in solid black beside the word.
+   Fixed height, natural width, because the icons have different proportions. */
+.tk-dt { font-weight: 700; white-space: nowrap; }
+.tk-dt .dti { display: inline-block; color: #111; margin-right: .16em; }
+.tk-dt .dti svg { height: 1.22em; width: auto; vertical-align: -.27em; overflow: visible; }
+.cbt { margin-bottom: .4cqw; }
+.tk-die { white-space: nowrap; font-weight: 700; }
+.tk-die svg { width: 1.05em; height: 1.05em; vertical-align: -.17em; }
+.td-plus .tk-die svg { margin-right: .15em; }
+.td-in .tk-die { display: inline-block; min-width: 1.45em; text-align: center; border: .32cqw solid currentColor; border-radius: .9cqw; padding: 0 .3cqw; font: 700 .82em/1.25 var(--f-display); background: rgb(255 255 255 / .55); }
+.td-pip .tk-die svg { width: 1.15em; height: 1.15em; }
+.tk-corr { font-weight: 700; color: var(--corr); white-space: nowrap; }
+.tk-corr svg { width: .8em; height: .8em; vertical-align: -.05em; margin-right: .1em; }
+.tk-hunt { font-weight: 700; color: #7c2216; }
+.sh .tk-hunt { color: #4a120a; }
+.tk-wotw { font-weight: 700; }
+
+/* ---------- boards (map + setup) ---------- */
+.boardwrap { position: relative; overflow: hidden; border-radius: var(--r); background: #24405c; border: 1px solid var(--line); box-shadow: var(--shadow); touch-action: none; }
+.boardinner { position: relative; transform-origin: 0 0; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.boardinner.dragging { transition: none; }
+.boardinner img { display: block; width: 100%; height: auto; max-width: none; }
+.boardinner svg.ov { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ov .grid line { stroke: rgb(255 255 255 / .5); stroke-width: 1.2; stroke-dasharray: 5 6; }
+.ov .gridlab { font: 700 24px var(--f-display); fill: #fff; paint-order: stroke; stroke: rgb(10 20 30 / .85); stroke-width: 5px; }
+.ov .rlab { font: 700 17px var(--f-ui); fill: #14100b; paint-order: stroke; stroke: rgb(255 251 240 / .92); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.ov .rlab.big { font: 700 20px var(--f-display); }
+.ov .poly { fill: transparent; cursor: pointer; }
+.ov .poly:hover { fill: rgb(255 214 92 / .2); }
+.ov .tint { opacity: .45; pointer-events: none; }
+.ov .spot { fill: rgb(8 6 3 / .52); pointer-events: none; }
+.ov .sel-halo { fill: none; stroke: rgb(0 0 0 / .6); stroke-width: 10; stroke-linejoin: round; pointer-events: none; }
+.ov .sel-line { fill: none; stroke: #ffd65c; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
+.ov .adj-line { fill: none; stroke: rgb(255 255 255 / .85); stroke-width: 2; stroke-dasharray: 6 5; pointer-events: none; }
+.ov .sel-lab { font-size: 24px; }
+.ov .mk { cursor: pointer; }
+.ov .mk circle { stroke: #fff; stroke-width: 3; }
+.ov .mk text { font: 700 19px var(--f-display); fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ov .mk.done { opacity: .4; }
+.ov .mk.cur circle { stroke: #ffd65c; stroke-width: 6; }
+.ov .pulse { fill: none; stroke: #ffd65c; stroke-width: 5; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.6); } }
+
+.finder { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .finder { grid-template-columns: minmax(0, 1fr); } }
+.combo { position: relative; }
+.combo input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 1rem; }
+.combo ul { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); max-height: 300px; overflow-y: auto; }
+.combo li { padding: 7px 9px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.combo li[aria-selected="true"], .combo li:hover { background: var(--gold-soft); }
+.combo li .g { margin-left: auto; font: 600 .8rem var(--f-display); color: var(--ink-3); }
+.info { padding: 16px; display: grid; gap: 12px; }
+.info h3 { font-size: 1.5rem; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: .94rem; margin: 0; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; }
+.chiprow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { display: inline-flex; align-items: center; font: 600 .7rem/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 5px; background: var(--paper-2); color: var(--ink-2); }
+.nchip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 5px; border-radius: 99px; color: #fff; font-weight: 700; font-size: .84rem; white-space: nowrap; }
+.nchip svg { width: 15px; height: 15px; }
+.nchip.isengard { color: #2a2405; }
+.index { columns: 4 200px; column-gap: 22px; font-size: .92rem; }
+.index button { display: flex; width: 100%; gap: 6px; align-items: baseline; border: 0; background: none; padding: 2px 0; cursor: pointer; text-align: left; break-inside: avoid; }
+.index button:hover .nm { text-decoration: underline; }
+.index .g { font: 600 .76rem var(--f-display); color: var(--ink-3); margin-left: auto; }
+.index .sw { width: 9px; height: 9px; border-radius: 2px; flex: none; transform: translateY(-1px); }
+.index h4 { font: 700 1rem var(--f-display); margin: 8px 0 2px; break-after: avoid; color: var(--gold); }
+
+/* ---------- setup ---------- */
+.setupgrid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+@media (max-width: 1020px) { .setupgrid { grid-template-columns: minmax(0, 1fr); } }
+/* fixed-height rows so Back / Next never move between steps */
+.stepcard { padding: 16px; display: grid; gap: 12px; grid-template-rows: auto auto auto 52px 26px 250px 34px; }
+.stephead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.progress { height: 6px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
+.progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #e2c06a); border-radius: 99px; transition: width .4s; }
+.stepnav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.stepnav .btn { padding: 11px; font-size: 1rem; }
+.site { font: 700 1.7rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
+.sitemeta { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; overflow: hidden; }
+.figs { position: relative; border-radius: 10px; overflow: hidden; background: radial-gradient(120% 90% at 50% 15%, #6a7660, #2f3628 70%, #1f2419); display: grid; }
+.figs .row { display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 6px 10px 52px; flex-wrap: wrap; align-content: flex-end; }
+.figs .row img { height: 92px; width: auto; filter: drop-shadow(0 6px 4px rgb(0 0 0 / .55)); }
+.figs .row img.leader { height: 104px; }
+.figs .row img.nazgul { height: 80px; }
+.figs.many .row img { height: 70px; } .figs.many .row img.leader { height: 80px; } .figs.many .row img.nazgul { height: 64px; }
+.figs .ground { position: absolute; left: 8%; right: 8%; bottom: 40px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .45), transparent); pointer-events: none; }
+.figs .lbl, .stage3d .lbl { position: absolute; left: 10px; bottom: 8px; font: 600 .66rem var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .72); }
+.figs .view { position: absolute; right: 8px; top: 8px; z-index: 2; }
+.figs .view .seg { background: rgb(0 0 0 / .35); }
+.figs .view .seg button { color: #eee; font-size: .78rem; padding: 4px 9px; }
+.figs .view .seg button[aria-pressed="true"] { background: rgb(255 255 255 / .9); color: #111; }
+.stage3d { position: absolute; inset: 0; }
+.stage3d canvas { width: 100% !important; height: 100% !important; display: block; }
+.units { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
+.unit { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: .9rem; background: var(--paper-2); border-radius: 7px; padding: 4px 9px 4px 6px; white-space: nowrap; }
+.unit svg { width: 17px; height: 17px; }
+.setup-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 20px; align-items: start; }
+@media (max-width: 900px) { .setup-lower { grid-template-columns: minmax(0, 1fr); } }
+.orderlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.orderlist .grp { font: 700 .72rem var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding: 8px 2px 2px; display: flex; align-items: center; gap: 6px; }
+.orderlist .grp i { width: 10px; height: 10px; border-radius: 3px; }
+.orderlist li.it { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: var(--paper-2); border: 1px solid transparent; cursor: pointer; }
+.orderlist li.cur { border-color: var(--gold); background: var(--gold-soft); }
+.orderlist li.done .nm { color: var(--ink-3); text-decoration: line-through; }
+.orderlist li.dragging { opacity: .4; }
+.orderlist li.over { border-color: var(--gold); border-style: dashed; }
+.orderlist .grip { cursor: grab; color: var(--ink-3); font-size: 1rem; line-height: 1; user-select: none; }
+.orderlist .n { font: 700 .82rem var(--f-display); color: var(--ink-3); }
+.orderlist .mv { display: flex; gap: 2px; }
+.orderlist .mv button { width: 26px; height: 24px; border: 1px solid var(--line); background: var(--panel); border-radius: 5px; cursor: pointer; font-size: .75rem; }
+.tray { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tray th, .tray td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.tray th:first-child, .tray td:first-child { text-align: left; }
+.tray thead th { font: 600 .68rem var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.tablewrap { overflow-x: auto; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.checklist label { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr); gap: 6px; align-items: start; padding: 6px; border-radius: 6px; cursor: pointer; font-size: .94rem; }
+.checklist label:hover { background: var(--paper-2); }
+.checklist input { margin-top: 4px; accent-color: var(--ok); }
+.checklist .sn { font: 700 .8rem/1.8 var(--f-display); color: var(--ink-3); }
+.checklist input:checked ~ span:last-child { color: var(--ink-3); text-decoration: line-through; }
+.before-block { margin-top: 18px; }
+.before-block summary { cursor: pointer; font-weight: 700; }
+.before-block img { display: block; width: 100%; border-radius: 8px; margin-top: 10px; }
+
+/* ---------- political track ---------- */
+.pt { padding: 14px; overflow-x: auto; }
+.ptgrid { display: grid; grid-template-columns: 82px repeat(3, minmax(150px, 1fr)) 30px minmax(170px, 1.1fr); gap: 8px; min-width: 780px; }
+.ptcol { border-radius: 12px; padding: 12px 8px; display: flex; flex-wrap: wrap; gap: 8px 6px; align-content: flex-start; justify-content: center; min-height: 118px; outline: 2px dashed transparent; outline-offset: -3px; transition: outline-color .15s; }
+.ptcol[data-side="fp"][data-d="3"] { background: color-mix(in srgb, var(--paper-2) 84%, #2f7183); }
+.ptcol[data-side="fp"][data-d="2"] { background: color-mix(in srgb, var(--paper-2) 74%, #2f7183); }
+.ptcol[data-side="fp"][data-d="1"] { background: color-mix(in srgb, var(--paper-2) 62%, #2f7183); }
+.ptcol[data-side="sh"][data-d="3"] { background: color-mix(in srgb, var(--paper-2) 84%, #a8462a); }
+.ptcol[data-side="sh"][data-d="2"] { background: color-mix(in srgb, var(--paper-2) 74%, #a8462a); }
+.ptcol[data-side="sh"][data-d="1"] { background: color-mix(in srgb, var(--paper-2) 62%, #a8462a); }
+.ptcol[data-d="0"] { background: var(--grain), radial-gradient(120% 120% at 50% 0%, #b8381f, #6b1a10 70%); box-shadow: inset 0 0 0 2px rgb(255 190 120 / .35); }
+.ptcol.drop-ok { outline-color: var(--gold); }
+.ptcol.drop-bad { outline-color: #ff6a55; }
+.pthead { display: grid; gap: 1px; padding: 0 4px 2px; text-align: center; }
+.pthead b { font: 700 1.05rem/1.1 var(--f-display); }
+.pthead span { font-size: .78rem; color: var(--ink-3); }
+.pthead.war b { color: var(--sh); }
+.lane-lab { display: grid; align-content: center; font: 700 .72rem/1.25 var(--f-display); letter-spacing: .1em; text-transform: uppercase; }
+.lane-lab.fp { color: var(--fp); } .lane-lab.sh { color: var(--sh); }
+.gate { display: grid; place-items: center; color: var(--ink-3); }
+.gate svg { width: 22px; height: 22px; }
+.tok { touch-action: none; user-select: none; border: 2px solid transparent; background: none; padding: 6px 4px 5px; cursor: grab; display: grid; justify-items: center; gap: 4px; width: 78px; border-radius: 12px; transition: transform .15s, background .15s; }
+.tok:hover { background: rgb(255 255 255 / .1); }
+.tok .disc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; padding: 5px; position: relative;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--nc) 55%, #fff), var(--nc) 70%);
+  box-shadow: 0 0 0 3px var(--nc), 0 0 0 5px #e9cf8f, 0 0 14px 2px color-mix(in srgb, var(--nc) 70%, transparent), 0 4px 8px rgb(0 0 0 / .35); transition: transform .15s; }
+.tok .disc img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .4)); position: relative; }
+.tok .disc::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--nc); mix-blend-mode: color; opacity: .38; pointer-events: none; }
+.tok .name { font: 700 .72rem/1.15 var(--f-display); letter-spacing: .02em; text-align: center; background: var(--nc); color: #fff; padding: 2px 8px; border-radius: 99px; box-shadow: 0 1px 2px rgb(0 0 0 / .3); white-space: nowrap; }
+.tok .st { font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 99px; }
+.tok .st.on { background: #2f6b2a; color: #fff; }
+.tok .st.off { background: #f4ecd6; color: #5d4f3e; border: 1px dashed #8a7a62; }
+.tok.passive .disc { box-shadow: 0 0 0 3px var(--nc), 0 0 0 5px #f4ecd6, 0 0 0 7px color-mix(in srgb, var(--nc) 60%, transparent), 0 4px 8px rgb(0 0 0 / .3); }
+.tok.passive .disc img { filter: saturate(.55) brightness(1.05); }
+.tok[aria-pressed="true"] { background: linear-gradient(180deg, #fff6dc, #ecd08c); border-color: #b8913a; box-shadow: 0 8px 18px rgb(0 0 0 / .4); transform: translateY(-4px); }
+.tok[aria-pressed="true"] { gap: 8px; padding-top: 9px; }
+.tok[aria-pressed="true"] .disc { transform: scale(1.1); }
+.tok[aria-pressed="true"] .disc::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid #e0b64a; animation: selpulse 1.6s ease-in-out infinite; }
+@keyframes selpulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.08); } }
+.tok.ghost { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%) scale(1.08); }
+.tok.shake .disc { animation: shake .4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ptlegend { display: grid; grid-template-columns: 82px repeat(3, minmax(150px, 1fr)) 30px minmax(170px, 1.1fr); gap: 8px; min-width: 780px; margin-top: 8px; font-size: .82rem; color: var(--ink-2); }
+.ptbar { margin-top: 14px; padding: 14px 16px; border-left: 6px solid var(--nc, var(--line)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+@media (max-width: 820px) { .ptbar { grid-template-columns: minmax(0, 1fr); } }
+.ptbar .who { display: flex; gap: 12px; align-items: center; }
+.ptbar .who .disc { width: 66px; height: 66px; border-radius: 50%; padding: 6px; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--nc) 55%, #fff), var(--nc) 70%); box-shadow: 0 0 0 3px var(--nc), 0 0 0 6px #e9cf8f, 0 0 16px 2px color-mix(in srgb, var(--nc) 70%, transparent); display: grid; place-items: center; flex: none; }
+.ptbar .who .disc img { width: 100%; height: 100%; }
+.ptbar .who h3 { font-size: 1.35rem; }
+.ptbar .state { font-size: .92rem; color: var(--ink-2); }
+.ptbar .rules { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0; padding: 0; font-size: .88rem; color: var(--ink-2); }
+.ptbar .rules li::before { content: "✕ "; color: var(--bad); font-weight: 800; }
+.ptbar .rules li.yes::before { content: "✓ "; color: var(--ok); }
+.ptbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ptbtns .btn { padding: 11px 16px; font-size: .98rem; }
+.ptbtns .btn.go { background: #9c2a1a; border-color: #9c2a1a; color: #fff; }
+.ptbtns .btn.wake { background: #1f5f86; border-color: #1f5f86; color: #fff; }
+.ptlast { min-height: 1.6em; margin: 10px 4px 0; font-size: .95rem; color: var(--ink-2); }
+.ptlast.blocked { color: var(--bad); font-weight: 700; }
+.ptmore { margin-top: 12px; }
+.ptmore summary { cursor: pointer; font-weight: 700; }
+.ptmore-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; margin-top: 12px; }
+@media (max-width: 820px) { .ptmore-in { grid-template-columns: minmax(0, 1fr); } }
+.actgroup { display: grid; gap: 6px; }
+.actgroup h4 { margin: 8px 0 0; font: 700 .72rem var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; text-align: left; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); cursor: pointer; }
+.act:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+.act:disabled { cursor: not-allowed; opacity: .6; }
+.act b { font-size: .92rem; }
+.act .eff { font: 700 .7rem var(--f-display); letter-spacing: .06em; padding: 3px 7px; border-radius: 5px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; }
+.act .why { grid-column: 1 / -1; font-size: .8rem; color: var(--ink-3); }
+.switch { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; font-size: .9rem; color: var(--ink-2); cursor: pointer; margin-top: 8px; }
+.switch b { color: var(--ink); display: block; }
+.switch input { margin-top: 4px; }
+.log { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; font-size: .88rem; max-height: 260px; overflow-y: auto; }
+.log li { padding: 6px 9px; border-radius: 7px; background: var(--paper-2); border-left: 3px solid var(--line); }
+.log li.good { border-left-color: var(--ok); }
+.log li.blocked { border-left-color: var(--bad); }
+
+/* ---------- nations ---------- */
+.nations { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.nat { padding: 14px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.nat .big { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; padding: 5px; }
+.nat .big img { width: 100%; height: 100%; }
+.nat .ic { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; vertical-align: middle; margin-right: 4px; }
+.nat .ic svg { width: 14px; height: 14px; }
+.nat p { font-size: .86rem; color: var(--ink-2); }
+.nat .code { font: 700 .72rem var(--f-display); letter-spacing: .1em; color: var(--ink-3); }
+.cvd { display: grid; gap: 14px; padding: 16px; margin-top: 18px; }
+.cvdrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; }
+@media (max-width: 560px) { .cvdrow { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+.swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 52px; height: 52px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
+.swatch svg { width: 26px; height: 26px; }
+.cvd-on-deut .sim-target { filter: url(#cvd-deut); }
+.cvd-on-prot .sim-target { filter: url(#cvd-prot); }
+.cvd-on-trit .sim-target { filter: url(#cvd-trit); }
+.cvd-on-mono .sim-target { filter: grayscale(1); }
+.icongrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .icongrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.icongrid > div { padding: 12px; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; font-size: .88rem; color: var(--ink-2); }
+.icongrid svg { width: 30px; height: 30px; color: var(--ink); }
+.icongrid b { display: block; color: var(--ink); }
+
+/* ---------- notes ---------- */
+.audit { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.issue { padding: 15px 17px; display: grid; gap: 7px; align-content: start; }
+.issue header { display: flex; gap: 8px; align-items: center; }
+.issue h3 { font: 700 1.02rem var(--f-ui); letter-spacing: 0; }
+.issue p { color: var(--ink-2); font-size: .94rem; }
+.sev, .area { font: 700 .66rem/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; padding: 4px 7px; border-radius: 5px; }
+.sev.hi { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.sev.md { background: color-mix(in srgb, var(--warn) 17%, transparent); color: var(--warn); }
+.sev.lo, .area { background: var(--paper-2); color: var(--ink-2); }
+.fixlink { font-size: .88rem; font-weight: 700; color: var(--gold); text-decoration: none; }
+a.fixlink:hover { text-decoration: underline; }
+.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.pipe { padding: 14px; display: grid; gap: 6px; align-content: start; }
+.pipe b { font-family: var(--f-display); font-size: .86rem; color: var(--gold); word-break: break-all; }
+.pipe p { font-size: .9rem; color: var(--ink-2); }
+.sources { margin-top: 22px; font-size: .88rem; color: var(--ink-3); max-width: 90ch; }
+.sources a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- colour-vision deficiency simulation (Machado et al. 2009, severity 1.0) -->
+    <filter id="cvd-prot"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-deut"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-trit"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap topin">
+    <div class="brand">
+      <span class="kicker">War of the Ring · Second Edition</span>
+      <h1>Clarity Kit</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <a role="tab" href="#cards" data-tab="cards">Cards</a>
+      <a role="tab" href="#map" data-tab="map">Map</a>
+      <a role="tab" href="#setup" data-tab="setup">Setup</a>
+      <a role="tab" href="#politics" data-tab="politics">Politics</a>
+      <a role="tab" href="#nations" data-tab="nations">Nations</a>
+      <a role="tab" href="#notes" data-tab="notes" class="study-only">Notes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= CARDS ======================= -->
+  <section class="tabpanel" id="tab-cards" role="tabpanel" aria-label="Cards">
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>The cards</h2>
+          <p class="lede"><span class="final-only">All 110 cards at the printed 67 × 120 mm size. Select a card to read it up close; use ← and → to page through.</span><span class="study-only">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</span></p>
+        </div>
+        <div class="ctl-row study-only">
+          <div class="seg" role="group" aria-label="Gallery shows">
+            <button id="g-new" aria-pressed="true">Redesign</button>
+            <button id="g-old" aria-pressed="false">Printed</button>
+          </div>
+          <label class="rng">Size <input type="range" id="gsize" min="150" max="280" value="190" aria-label="Card size in gallery"></label>
+        </div>
+      </div>
+      <details class="panel stylebox study-only" id="stylebox" open>
+        <summary><span>Card style</span><span class="note" id="stylesum"></span></summary>
+        <div class="styleopts" id="styleopts"></div>
+      </details>
+      <div class="filterbar">
+        <input type="search" id="q" placeholder="Search titles and text" aria-label="Search cards">
+        <div class="filters" id="filters"></div>
+        <span class="count" id="gcount"></span>
+      </div>
+      <div id="gallery"></div>
+    </div>
+  </section>
+
+  <!-- ======================= MAP ======================= -->
+  <section class="tabpanel" id="tab-map" role="tabpanel" aria-label="Map" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Map finder</h2>
+          <p class="lede">Search any of the 105 regions, or select one on the board. Select it again to clear it. Drag to pan when zoomed in; the scroll wheel zooms.</p>
+        </div>
+      </div>
+      <div class="finder">
+        <div class="stack">
+          <div class="ctl-row">
+            <label class="rng study-only">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
+            <label class="chk study-only"><input type="checkbox" id="lab-all" checked> Labels</label>
+            <label class="chk"><input type="checkbox" id="lab-tint"> Nation colours</label>
+            <span class="zoomctl" role="group" aria-label="Zoom"><button class="btn" id="map-out" aria-label="Zoom out">−</button><button class="btn" id="map-in" aria-label="Zoom in">+</button></span>
+            <button class="btn" id="map-reset">Whole board</button>
+            <button class="btn" id="map-clear">Clear selection</button>
+          </div>
+          <div class="boardwrap" id="mapboard"></div>
+        </div>
+        <div class="stack">
+          <div class="combo">
+            <input id="mapq" role="combobox" aria-expanded="false" aria-controls="mapq-list" aria-autocomplete="list" placeholder="Find a region, e.g. Erech">
+            <ul id="mapq-list" role="listbox" hidden></ul>
+          </div>
+          <div class="panel info" id="mapinfo"></div>
+        </div>
+      </div>
+      <h3 class="subh">Region index</h3>
+      <div class="index" id="regindex"></div>
+    </div>
+  </section>
+
+  <!-- ======================= SETUP ======================= -->
+  <section class="tabpanel" id="tab-setup" role="tabpanel" aria-label="Setup" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Army setup, one site at a time</h2>
+          <p class="lede">Pick a player, then step through. The board zooms to each site and shows the actual miniatures that go there. Press ← and → to move between sites; the Back and Next buttons stay in place.</p>
+        </div>
+        <div class="ctl-row">
+          <div class="seg" role="group" aria-label="Player">
+            <button id="sp-fp" aria-pressed="true">Free Peoples</button>
+            <button id="sp-sh" aria-pressed="false">Shadow</button>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button id="so-map" aria-pressed="true">By map</button>
+            <button id="so-nation" aria-pressed="false">By nation</button>
+          </div>
+        </div>
+      </div>
+      <div class="setupgrid">
+        <div class="stack">
+          <div class="boardwrap" id="setupboard"></div>
+          <div class="ctl-row">
+            <button class="btn" id="setup-overview">Show whole board</button>
+            <button class="btn" id="setup-reset">Start this player over</button>
+            <span class="hint" id="setup-hint"></span>
+          </div>
+        </div>
+        <div class="panel stepcard" id="stepcard"></div>
+      </div>
+      <div class="setup-lower">
+        <div class="panel pad">
+          <div class="rowhead"><h3>Placement order</h3><button class="btn small" id="order-reset">Restore default order</button></div>
+          <p class="note" id="order-note"></p>
+          <ol class="orderlist" id="orderlist"></ol>
+        </div>
+        <div class="stack">
+          <div class="panel pad">
+            <h3>Figures to pull per nation</h3>
+            <div class="tablewrap"><table class="tray" id="tray"></table></div>
+          </div>
+          <div class="panel pad">
+            <h3>Rest of setup</h3>
+            <p class="note">Ticks are saved in this browser only.</p>
+            <ul class="checklist" id="checklist"></ul>
+          </div>
+        </div>
+      </div>
+      <details class="panel pad before-block study-only">
+        <summary>Compare with the rulebook's setup diagram</summary>
+        <img src="img/before_setup.jpg" alt="The rulebook's Army Setup spread: blue numbers 1–19 and red numbers 1–16 scattered across the map, with unit lists in columns at both page edges" loading="lazy">
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= POLITICS ======================= -->
+  <section class="tabpanel" id="tab-politics" role="tabpanel" aria-label="Political Track" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Political Track</h2>
+          <p class="lede">Select a nation, then move it with the big buttons, or drag it along the track. The game's rules are checked on every move.</p>
+        </div>
+        <div class="ctl-row">
+          <button class="btn" id="pt-undo">Undo</button>
+          <button class="btn" id="pt-reset">Starting positions</button>
+        </div>
+      </div>
+      <div class="panel pt" id="ptrack"></div>
+      <div class="panel ptbar" id="ptbar"></div>
+      <p class="ptlast" id="ptlast" role="status" aria-live="polite"></p>
+      <details class="panel pad ptmore">
+        <summary>What moves a nation in the game</summary>
+        <div class="ptmore-in">
+          <div id="ptactions"></div>
+          <div class="stack">
+            <div>
+              <h3>Cards in play</h3>
+              <label class="switch"><input type="checkbox" id="c-threats"><span><b>Threats and Promises</b> Free Peoples can't use a Muster die on a passive nation.</span></label>
+              <label class="switch"><input type="checkbox" id="c-worm"><span><b>Wormtongue</b> Rohan activates only by a Companion, the Fellowship in Edoras or Helm's Deep, or an attack there.</span></label>
+            </div>
+            <div>
+              <h3>History</h3>
+              <ul class="log" id="ptlog"></ul>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="panel pad before-block study-only">
+        <summary>Compare with the printed track</summary>
+        <img src="img/before_political.jpg" alt="The printed Political Track: four stacked parchment boxes with small round nation counters" style="max-width:140px">
+      </details>
+    </div>
+  </section>
+
+  <!-- ======================= NATIONS ======================= -->
+  <section class="tabpanel" id="tab-nations" role="tabpanel" aria-label="Nations" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Nations &amp; icons</h2>
+          <p class="lede">Every nation keeps its familiar hue and gains an icon and a two-letter code, so colour is never the only cue.</p>
+        </div>
+      </div>
+      <div class="nations" id="natlist"></div>
+      <div class="panel cvd study-only" id="cvd">
+        <div class="ctl-row">
+          <span class="kicker">See as</span>
+          <div class="seg" role="group" aria-label="Colour vision simulation" id="cvdseg">
+            <button data-cvd="none" aria-pressed="true">Typical</button>
+            <button data-cvd="deut" aria-pressed="false">Deuteranopia</button>
+            <button data-cvd="prot" aria-pressed="false">Protanopia</button>
+            <button data-cvd="trit" aria-pressed="false">Tritanopia</button>
+            <button data-cvd="mono" aria-pressed="false">Greyscale</button>
+          </div>
+        </div>
+        <div class="cvdrow"><span class="kicker">Printed board</span><div class="swatches sim-target" id="sw-orig"></div></div>
+        <div class="cvdrow"><span class="kicker">Redesign</span><div class="swatches sim-target" id="sw-new"></div></div>
+      </div>
+      <h3 class="subh">Icons on the redesigned cards</h3>
+      <div class="icongrid" id="icongrid"></div>
+    </div>
+  </section>
+
+  <!-- ======================= NOTES ======================= -->
+  <section class="tabpanel" id="tab-notes" role="tabpanel" aria-label="Notes" hidden>
+    <div class="wrap">
+      <div class="phead">
+        <div>
+          <h2>Why these changes</h2>
+          <p class="lede">The usability problems behind the redesign, gathered from the rulebook (v24.1), the 2025 Card Text Reference, the board and published reviews. Severity is how often an issue costs time or causes a rules mistake.</p>
+        </div>
+      </div>
+      <div class="audit">
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Cards</span></header><h3>Two cards in one, with no signal</h3><p>The Event text and the Combat text share one field and one type style. Nothing says the halves are alternatives.</p><a class="fixlink" href="#cards">Fix: separate battle zone with an “or in battle” divider</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Cards</span></header><h3>Requirements look like effects</h3><p>“Play if…” is bold body text directly above the effect, so players resolve before checking.</p><a class="fixlink" href="#cards">Fix: a “Requires” lead-in, set apart</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Cards</span></header><h3>Table cards hide how they leave</h3><p>Cards that stay in play end with a small italic discard rule.</p><a class="fixlink" href="#cards">Fix: “Stays on the table” ribbon, “While in play” and “Leaves play” paragraphs</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Wording</span></header><h3>Numbers spelled out, long constructions</h3><p>“Roll three dice and score one hit for each result of 5+”, “one Combat die less (to a minimum of one)”, and “his” for both players.</p><a class="fixlink" href="#cards">Fix: digits, die glyphs, plain wording</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Map</span></header><h3>105 region names, one tiny script</h3><p>Every name uses the same small calligraphic face, and starting miniatures cover many of them.</p><a class="fixlink" href="#map">Fix: Map finder with grid, search and labels</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Map + Cards</span></header><h3>Cards name places with no hint where</h3><p>Erech, Lamedon, Carrock, Trollshaws, Ettenmoors, Mount Gram… new players scan the whole board.</p><a class="fixlink" href="#cards">Fix: grid references and a zoomed board inset on the card</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Map</span></header><h3>No coordinate system</h3><p>The board has no grid, so neither rules nor cards can say “look here”.</p><a class="fixlink" href="#map">Fix: A–N × 1–10 grid</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Setup</span></header><h3>Two counting sequences share the same numbers</h3><p>Free Peoples sites are 1–19 in blue and Shadow sites 1–16 in red, so 1–16 each appear twice on the map.</p><a class="fixlink" href="#setup">Fix: one player at a time, F and S step numbers</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Setup</span></header><h3>Numbering follows nations, not the map</h3><p>Free Peoples 1 → 2 → 3 is Erebor → Ered Luin → Iron Hills: north-east, far west, north-east again.</p><a class="fixlink" href="#setup">Fix: a geographic sweep, with nation order as an option</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Setup</span></header><h3>Unit counts live in a side list</h3><p>Read a number on the map, find it in a column at the page edge, read the units, look back. 35 round trips.</p><a class="fixlink" href="#setup">Fix: photos of the actual miniatures at each site</a></article>
+        <article class="panel issue"><header><span class="sev hi">High</span><span class="area">Politics</span></header><h3>Passive vs active is a tiny colour flip</h3><p>A nation's state is the grey or light-blue side of a small counter covered in portrait art.</p><a class="fixlink" href="#politics">Fix: solid vs hollow tokens with a state label</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Politics</span></header><h3>The “At War” gate is invisible</h3><p>A passive nation can never enter At War, but only the rulebook says so.</p><a class="fixlink" href="#politics">Fix: a drawn lock, enforced when you drag</a></article>
+        <article class="panel issue"><header><span class="sev md">Medium</span><span class="area">Nations</span></header><h3>Nation colours collide for colour-blind players</h3><p>Light green, dark green, brown, red and orange are the classic red-green confusion set, shown only as thin border lines.</p><a class="fixlink" href="#nations">Fix: icon + colour + code</a></article>
+        <article class="panel issue"><header><span class="sev lo">Low</span><span class="area">Reference</span></header><h3>Typos in the official Card Text Reference</h3><p>v.2025-01-11 has “Mithril Coat and <em>String</em>”, “<em>Eleven</em> Rope”, Gimli's “maximum of <em>15</em> Combat dice”, “<em>Gondar</em>”, “<em>Aragom</em>”, “<em>Isuldur</em>” and the Witch-king's missing Level.</p><span class="fixlink">Fixed in the extracted data</span></article>
+      </div>
+
+      <h3 class="subh">How it's built</h3>
+      <div class="pipeline">
+        <div class="panel pipe"><b>tools/extract_cards.py</b><p>Parses the Card Text Reference by font into 110 structured cards, fixes its typos and adds each card's type.</p></div>
+        <div class="panel pipe"><b>tools/extract_board.py</b><p>Takes the clean board art out of the rulebook (its setup numbers are vector overlays) and crops the “before” images.</p></div>
+        <div class="panel pipe"><b>tools/extract_icons.py</b><p>Converts the rulebook's vector Action-die icons to SVG, and extracts the miniature photos, Political counters and Hunt tiles.</p></div>
+        <div class="panel pipe"><b>tools/build_regions.py</b><p>Fits open region data to the board with 105 hand-read anchors and adds grid references.</p></div>
+        <div class="panel pipe"><b>tools/trace_regions.py</b><p>Traces each region's real outline from the board art with a seeded watershed that stops on the printed borders.</p></div>
+        <div class="panel pipe"><b>site/data/wording.json</b><p>Hand-written plain rewrites for the 20 hardest cards. Other cards use automatic wording rules.</p></div>
+        <div class="panel pipe"><b>tools/build_site.py</b><p>Inlines styles and script into one page in <i>dist/</i>, beside its data and images.</p></div>
+      </div>
+      <p class="sources">Sources: <a href="https://fuzzyllamareviews.com/2019/09/27/war-of-the-ring-second-edition/" target="_blank" rel="noopener">Fuzzy Llama review</a>, <a href="https://boardgamegeek.com/boardgame/115746/war-of-the-ring-second-edition" target="_blank" rel="noopener">BoardGameGeek</a> and <a href="https://www.tabletopatlas.com/game/war-of-the-ring-second-edition" target="_blank" rel="noopener">Tabletop Atlas</a> (110 cards, 67 × 120 mm). Region data from <a href="https://github.com/johnchampaign/war-of-the-ring" target="_blank" rel="noopener">johnchampaign/war-of-the-ring</a> (MIT), whose outlines trace back to <a href="https://github.com/SirMartin/WarOfRingMap" target="_blank" rel="noopener">SirMartin/WarOfRingMap</a>. Board art and card text © Ares Games / Sophisticated Games, used here for a private usability study. Not affiliated with Ares Games, Sophisticated Games or Middle-earth Enterprises.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>Fan usability redesign of War of the Ring, Second Edition. Not affiliated with Ares Games, Sophisticated Games or Middle-earth Enterprises.</span> <a class="final-only" href="study.html">Design study: before and after, and why each change was made</a><a class="study-only" href="index.html">Back to the finished kit</a></div></footer>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title" hidden>
+  <div class="zoom-in">
+    <header class="zoom-head">
+      <button class="iconbtn" id="z-prev" aria-label="Previous card">‹</button>
+      <h2 id="zoom-title"></h2>
+      <button class="iconbtn" id="z-next" aria-label="Next card">›</button>
+      <button class="iconbtn close" id="z-close" aria-label="Close">×</button>
+    </header>
+    <div class="ctl-row zoom-ctl study-only">
+      <div class="seg" role="group" aria-label="Compare mode">
+        <button id="m-side" aria-pressed="true">Side by side</button>
+        <button id="m-swipe" aria-pressed="false">Swipe</button>
+        <button id="m-new" aria-pressed="false">Redesign only</button>
+        <button id="m-all" aria-pressed="false">All designs</button>
+      </div>
+      <div class="seg" role="group" aria-label="Wording">
+        <button id="w-plain" aria-pressed="true">Plain wording</button>
+        <button id="w-official" aria-pressed="false">Official wording</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="actual"> Actual size</label>
+    </div>
+    <div class="zoom-body">
+      <div id="pair" class="pair"></div>
+      <div class="notes study-only" id="notes"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* War of the Ring Clarity Kit: page logic.
+   Data: data/cards.json (tools/extract_cards.py), data/regions.json (build_regions.py + trace_regions.py),
+         data/wording.json (hand-written plain rewrites), data/dice_icons.json (tools/extract_icons.py: the real
+         Action-die icons from the rulebook). Images in img/fig, img/counter, img/tile come from the rulebook too.
+*/
+(() => {
+  "use strict";
+  const BW = 1778, BH = 1229;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // two builds of one page: the finished kit (default) and the design study (study.html)
+  const FINAL = (document.querySelector('meta[name="wotr-mode"]')?.content || "final") === "final";
+  if (FINAL) document.documentElement.classList.add("final");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+  };
+
+  /* ================================================================ icons */
+  const svg = (body, vb = "0 0 24 24") => `<svg viewBox="${vb}" fill="currentColor" aria-hidden="true">${body}</svg>`;
+  let DICE = {};
+  /* the real Action-die icon from the rulebook, tinted with currentColor */
+  const die = (side, key) => { const d = DICE[`${side}-${key}`]; return d ? `<svg viewBox="${d.viewBox}" aria-hidden="true">${d.paths.map((p) => `<path d="${p.d}" fill="currentColor"${p.evenodd ? ' fill-rule="evenodd"' : ""}/>`).join("")}</svg>` : ""; };
+  const NI = {
+    dwarves: '<path d="M11 3h2v18h-2z"/><path d="M13 4.5c4 0 7.5 2.4 7.5 5.8S17 16 13 16z"/><path d="M11 6.5c-3 0-5.5 1.5-5.5 3.8S8 14 11 14z" opacity=".75"/>',
+    elves: '<path d="M12 2C6.5 7.5 6 14 12 22c6-8 5.5-14.5 0-20z"/><path d="M12 7v12" stroke="rgba(0,0,0,.35)" stroke-width="1.3" fill="none"/>',
+    gondor: '<path d="M11.2 22v-9.6L7 8.2l.9-.9 3.3 3.3V5h1.6v5.6l3.3-3.3.9.9-4.2 4.2V22z"/><circle cx="12" cy="3" r="1.4"/><circle cx="6.3" cy="6" r="1.2"/><circle cx="17.7" cy="6" r="1.2"/>',
+    north: '<path d="M12 1.5l2.3 8.2 8.2 2.3-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3z"/>',
+    rohan: '<path d="M7.5 22l1.7-7.2c-1.7-2.2-1.6-5.3.6-7.8L12.4 2l1.1 3c3.2 1.1 5.7 3.9 6.1 7.4l-2.4 1.1-2.4-2.1-1.9 1.6L12.6 22z"/>',
+    isengard: '<path d="M7.5 22v-8.6L5.4 10.7l1.3-1.1 2.3 2V4.6a1.1 1.1 0 012.2 0V10h.6V3.1a1.1 1.1 0 012.2 0V10h.6V4.1a1.1 1.1 0 012.2 0V10.4h.6V6.3a1.1 1.1 0 012.2 0V15c0 4.2-2.4 7-6 7z"/>',
+    sauron: '<path fill-rule="evenodd" d="M1 12C4.3 6.4 8.1 4.4 12 4.4S19.7 6.4 23 12c-3.3 5.6-7.1 7.6-11 7.6S4.3 17.6 1 12zm2.9 0c2.6 3.9 5.3 5.4 8.1 5.4s5.5-1.5 8.1-5.4C17.5 8.1 14.8 6.6 12 6.6S6.5 8.1 3.9 12z"/><path d="M12 6.9c1.3 1.5 1.9 3.2 1.9 5.1s-.6 3.6-1.9 5.1c-1.3-1.5-1.9-3.2-1.9-5.1s.6-3.6 1.9-5.1z"/>',
+    southrons: '<path d="M6.2 21.5c-2.4-3.3-.2-6.6 4-7.5 3.9-.9 5.9-2.6 5-5.6-.8-2.6-4-2.6-5-.8l-2.1-1c2-4.2 8.4-4 9.4.9 1.1 5.3-2.4 8.4-6.6 9.4-3.2.8-4.6 2.6-2.9 4.6z"/><circle cx="10.3" cy="7.3" r="1.1"/>',
+  };
+  const IC = {
+    person: '<circle cx="12" cy="7" r="4.2"/><path d="M3.5 21.5c0-5.2 3.8-8.3 8.5-8.3s8.5 3.1 8.5 8.3z"/>',
+    ring: '<path fill-rule="evenodd" d="M12 3.5c5 0 9 3.8 9 8.5s-4 8.5-9 8.5-9-3.8-9-8.5 4-8.5 9-8.5zm0 3.2c-3.3 0-5.8 2.4-5.8 5.3s2.5 5.3 5.8 5.3 5.8-2.4 5.8-5.3-2.5-5.3-5.8-5.3z"/>',
+    pin: '<path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 4a3 3 0 110 6 3 3 0 010-6z"/>',
+    corr: '<path d="M12 2c4.2 6 7 9.2 7 13a7 7 0 01-14 0c0-3.8 2.8-7 7-13z"/>',
+    gate: '<rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M7.8 10.5V7.8a4.2 4.2 0 018.4 0v2.7" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+    regular: '<rect x="5" y="5" width="14" height="14" rx="2.5"/>',
+    elite: '<path d="M12 2l8.5 3.2v6.9c0 5.1-3.6 8.6-8.5 10-4.9-1.4-8.5-4.9-8.5-10V5.2z"/>',
+    leader: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L12 15.4l-3.7 2.1.8-4.1L6 10.5l4.2-.5z" fill="rgba(255,255,255,.92)"/>',
+    nazgul: '<path d="M12 3.5l2 6.3 8-4.3-4.8 9.3h-3.1L12 21l-2.1-6.2H6.8L2 5.5l8 4.3z"/>',
+    die: '<rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="8" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="16" cy="16" r="1.8"/>',
+    stop: '<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M7 11h10v2H7z" fill="#f1e4c6"/>',
+    reveal: '<path d="M1.5 12C4.6 6.8 8.3 5 12 5s7.4 1.8 10.5 7c-3.1 5.2-6.8 7-10.5 7S4.6 17.2 1.5 12z"/><circle cx="12" cy="12" r="3.4" fill="#f1e4c6"/>',
+  };
+  const PIPS = { 1: [[12, 12]], 2: [[7, 7], [17, 17]], 3: [[7, 7], [12, 12], [17, 17]], 4: [[7, 7], [17, 7], [7, 17], [17, 17]], 5: [[7, 7], [17, 7], [12, 12], [7, 17], [17, 17]], 6: [[7, 6], [17, 6], [7, 12], [17, 12], [7, 18], [17, 18]] };
+  const pipDie = (n) => svg(`<rect x="2" y="2" width="20" height="20" rx="4.5" fill="#fffaf0" stroke="currentColor" stroke-width="2"/>${PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join("")}`);
+  const SHIELD = '<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M4 2.5h32v19c0 10-7.5 16-16 20-8.5-4-16-10-16-20z" fill="var(--acc2)" stroke="var(--c-gold)" stroke-width="2.2"/><path d="M8 6h24v15.5c0 7.6-5.6 12.6-12 15.7C13.6 34.1 8 29.1 8 21.5z" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/></svg>';
+
+  const NATIONS = {
+    dwarves: { name: "Dwarves", short: "Dwarves", code: "DW", side: "fp", icon: "axe", hue: "brown", hex: 0x8a5530 },
+    elves: { name: "Elves", short: "Elves", code: "EL", side: "fp", icon: "mallorn leaf", hue: "green, shifted toward teal", hex: 0x2a9d78 },
+    gondor: { name: "Gondor", short: "Gondor", code: "GO", side: "fp", icon: "White Tree", hue: "dark blue", hex: 0x2b3f91 },
+    north: { name: "The North", short: "North", code: "NO", side: "fp", icon: "star", hue: "light blue", hex: 0x3f97d1 },
+    rohan: { name: "Rohan", short: "Rohan", code: "RO", side: "fp", icon: "horse", hue: "green, shifted toward olive", hex: 0x55781f },
+    isengard: { name: "Isengard", short: "Isengard", code: "IS", side: "sh", icon: "White Hand", hue: "yellow", hex: 0xd6b32a },
+    sauron: { name: "Sauron", short: "Sauron", code: "SA", side: "sh", icon: "Eye", hue: "red", hex: 0xb1261c },
+    southrons: { name: "Southrons & Easterlings", short: "S & E", code: "SE", side: "sh", icon: "serpent", hue: "orange", hex: 0xdf7a1c },
+  };
+  const ORIG = { dwarves: "#835547", elves: "#5bb57e", gondor: "#635d91", north: "#7fafcf", rohan: "#3c885d", isengard: "#f2e46f", sauron: "#c76a4f", southrons: "#ebad65" };
+  const nColor = (n) => `var(--n-${n || "neutral"})`;
+  const inkOn = (n) => n === "isengard" ? "#2a2405" : "#fff";
+  const counterImg = (n, active = true) => `img/counter/${n}-${active || !["dwarves", "gondor", "north", "rohan"].includes(n) ? "active" : "passive"}.png`;
+  const nChip = (n, label) => n ? `<span class="nchip ${n}" style="background:${nColor(n)}">${svg(NI[n])}${esc(label || NATIONS[n].name)}</span>` : `<span class="tag">No nation</span>`;
+
+  /* ================================================================ state */
+  let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
+  const gal = { show: "new", q: "", filt: new Set(), list: [] };
+  const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, FINAL ? {} : store.get("wotr-cardstyle", {})); // the finished kit always uses the chosen defaults
+  if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
+  const DESIGNS = [["faithful", "Faithful+"], ["parch", "Parchment"], ["banner", "Banner"], ["clean", "Clean"]];
+  const STYLE_OPTS = [
+    ["design", "Design", DESIGNS],
+    ["dice", "Die results", [["plus", "Die + number"], ["in", "Number in die"], ["pip", "Die face"]]],
+    ["names", "Characters, Nazgûl, Fellowship", [["tint", "Highlight"], ["off", "Plain"]]],
+    ["places", "Places", [["tint", "Nation colour"], ["line", "Underline"]]],
+    ["inset", "Board inset", [["on", "On"], ["off", "Off"]]],
+    ["grid", "Grid squares in text", [["off", "Off"], ["on", "On"]]],
+  ];
+  const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces}`;
+
+  /* ================================================================ text */
+  let TOKRE = null, PLACE_ALIASES = {}, TOKSIDE = "fp"; // TOKSIDE: whose dice icons to draw in the card being rendered
+  const WHO_SH = /^(Saruman|Witch-king|Mouth of Sauron|Nazgûl|Minions?)$/;
+  function buildTokenizer() {
+    // "North" in "North and South Dunland" / "North or South Dunland" is the place North Dunland
+    PLACE_ALIASES = { "the woodland realm": "Woodland Realm", "the grey havens": "Grey Havens", "lorien": "Lórien", "north": "North Dunland" };
+    for (const r of REG) PLACE_ALIASES[fold(r.name)] = r.name;
+    const rx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const places = [...REG.map((r) => r.name), "the Woodland Realm", "The Grey Havens"].sort((a, b) => b.length - a.length).map((n) => rx(n).replace(/^The /, "[Tt]he "));
+    places.push("North(?= (?:and|or|and/or) South Dunland)");
+    const who = ["Gandalf the Grey", "Gandalf the White", "Gandalf", "Strider/Aragorn", "Strider", "Aragorn", "Boromir", "Gimli", "Legolas", "Meriadoc", "Peregrin", "Gollum", "Ring-bearers", "Saruman", "Witch-king", "Mouth of Sauron", "Nazgûl", "Fellowship", "Companions?", "Minions?", "Hobbit"];
+    // Nations, however the text names them: "the Dwarven, the Elven and the North Nations", "North 1 step", "Southrons".
+    // Place names that start with North (North Downs, North Ithilien...) win because places are matched first.
+    const nation = ["Southrons? (?:&|and) Easterlings?", "Southrons?", "Easterlings?", "Dwarven", "Dwarves",
+      "Elven(?! (?:Rings?|Cloaks|Rope))", "Elves", "Gondor", "Rohan", "Isengard", "Sauron", "(?:the )?North\\b"];
+    // die faces named in rules text: "Muster Action die result", "Will of the West die", "Eye" results
+    const dtype = `(?:Will of the West|Muster/Army|Muster|Army|Event|Character)(?= (?:[Aa]ction )?di(?:e|ce)\\b)|"Eye"(?= results?)`;
+    TOKRE = new RegExp(`(?<place>(?:${places.join("|")}))(?![\\w'])|(?<who>\\b(?:${who.join("|")})\\b)|(?<nat>${nation.join("|")})|(?<dt>${dtype})|(?<unit>\\b(?:Regular|Elite|Leaders?)\\b(?! re-roll))|\\b(?<dieP>[1-6])\\+|'(?<dieQ>[1-6])'|(?<corr>Corruption(?: points?)?)|(?<hunt>Hunt tiles?)|(?<wotw>Will of the West)`, "g");
+  }
+  const NAT_OF = (s) => /Southron|Easterling/.test(s) ? "southrons" :/Dwar/.test(s) ? "dwarves" : /Elv/.test(s) ? "elves" : /North/.test(s) ? "north" : fold(s);
+  function dieTok(n, exact) {
+    const label = exact ? n : n + "+";
+    if (CS.dice === "in") return `<span class="tk-die" title="a die roll of ${label}">${label}</span>`;
+    if (CS.dice === "pip") return `<span class="tk-die" title="a die roll of ${label}">${pipDie(+n)}${exact ? "" : "+"}</span>`;
+    return `<span class="tk-die" title="a die roll of ${label}">${svg(IC.die)}${label}</span>`;
+  }
+  function tokenize(raw, found) {
+    let out = "", last = 0;
+    for (const m of raw.matchAll(TOKRE)) {
+      const g = m.groups, off = m.index;
+      out += esc(raw.slice(last, off));
+      last = off + m[0].length;
+      if (g.place) {
+        const r = REGBY[fold(PLACE_ALIASES[fold(g.place)] || g.place)];
+        if (!r) { out += esc(m[0]); continue; }
+        found && found.add(r.id);
+        out += `<span class="tk-place" style="--nc:${nColor(r.nation)}">${esc(g.place)}${CS.grid === "on" ? `<sup>${r.grid}</sup>` : ""}</span>`;
+      } else if (g.who) {
+        out += `<span class="tk-who ${WHO_SH.test(g.who) ? "shw" : "fpw"}">${esc(g.who)}</span>`;
+      } else if (g.nat) {
+        const n = NAT_OF(g.nat.replace(/^the /, ""));
+        out += `<span class="tk-nat" style="--nc:${nColor(n)}"><span class="ni">${svg(NI[n])}</span>${esc(g.nat)}</span>`;
+      } else if (g.dt) {
+        const t = g.dt.replace(/"/g, "");
+        const [side, key] = t === "Will of the West" ? ["fp", "special"] : t === "Eye" ? ["sh", "special"] : [TOKSIDE, t === "Muster/Army" ? "musterarmy" : t.toLowerCase()];
+        out += `<span class="tk-dt ${side}" title="${esc(t)} die result"><span class="dti">${die(side, key)}</span>${esc(g.dt)}</span>`;
+      } else if (g.unit) out += esc(g.unit);
+      else if (g.dieP) out += dieTok(g.dieP, false);
+      else if (g.dieQ) out += dieTok(g.dieQ, true);
+      else if (g.corr) out += `<span class="tk-corr">${esc(g.corr)}</span>`;
+      else if (g.hunt) out += `<span class="tk-hunt">${esc(g.hunt)}</span>`;
+      else if (g.wotw) out += `<span class="tk-wotw">${esc(g.wotw)}</span>`;
+    }
+    return out + esc(raw.slice(last));
+  }
+  const NUM = { one: "1", two: "2", three: "3", four: "4", five: "5" };
+  const RULES = [
+    [/\b[Tt]he Free Peoples player\b/g, "Free Peoples"], [/\b[Tt]he Shadow player\b/g, "Shadow"], [/\bhis\b/g, "their"],
+    [/\b(?:one|1) (Combat )?die less\b/g, "1 fewer $1die"],
+    [/\(to a minimum of one\)/g, "(min 1)"], [/\(to a minimum of zero\)/g, "(min 0)"], [/\(up to a maximum of (?:five|5)\)/g, "(max 5)"],
+    [/Will of the West Action die result/g, "Will of the West die"], [/Muster [Aa]ction die result/g, "Muster die"],
+    [/Event Action die result/g, "Event die"], [/Army Action die result/g, "Army die"],
+    [/Action die results\b/g, "Action dice"], [/Action die result\b/g, "Action die"], [/"At War(\.?)"/g, "At War$1"],
+    [/for each (?:die )?result of (\d)\+/g, "for each $1+"], [/on each result of (\d)\+/g, "on each $1+"],
+    [/You must (?:immediately )?discard this card from the table (?:immediately )?/g, "Discard this card "], [/You must discard this card /g, "Discard this card "],
+    [/ special Hunt tile \[[^\]]*\]/g, " Hunt tile (shown below)"],
+    [/\b(one|two|three|four|five)\b(?! of)/g, (m) => NUM[m]],
+  ];
+  function reword(text) {
+    let n = 0;
+    for (const [re, to] of RULES) text = text.replace(re, (...a) => { n++; return typeof to === "function" ? to(a[0]) : a[0].replace(new RegExp(re.source, re.flags.replace("g", "")), to); });
+    return { text, n };
+  }
+  const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+  function structure(lines, plain) {
+    const o = { table: false, pre: null, steps: [], whl: null, end: null, edits: 0 };
+    const fx = (t) => { if (!plain) return t; const r = reword(t); o.edits += r.n; return r.text; };
+    for (const [kind, t0] of lines) {
+      if (kind === "pre") {
+        if (/^Play on the table/.test(t0)) o.table = true;
+        const req = t0.replace(/^Play on the table\.?\s*(?:if\s*)?/, "").replace(/^Play if\s*/, "").trim();
+        if (req) o.pre = cap(fx(req));
+      } else if (kind === "discard") o.end = (o.end ? o.end + " " : "") + fx(t0);
+      else {
+        const m = t0.match(/^(?:While this card is in play|When "[^"]+" is in play),\s*(.*)$/);
+        if (m && o.table) o.whl = cap(fx(m[1])); else o.steps.push(fx(t0));
+      }
+    }
+    if (plain) o.steps = o.steps.map((s) => s.replace(/^Then, /, "Then "));
+    return o;
+  }
+  const STAGES = [["card", "card reveal"], ["pre", "before the Combat roll"], ["roll", "the Combat roll"], ["reroll", "the Leader re-roll"], ["cas", "casualty removal"], ["after", "after casualties"]];
+  function stagesOf(text) {
+    const s = new Set(), t = text.toLowerCase();
+    if (/cancel the (?:effects of the )?combat card/.test(t)) s.add("card");
+    if (/before the combat roll/.test(t)) s.add("pre");
+    if (/(?:on|in|during) (?:your|his|their) combat roll|on the combat roll|combat roll of the shadow|their combat roll|combat roll or leader/.test(t)) s.add("roll");
+    if (/leader re-?roll/.test(t)) s.add("reroll");
+    if (/before you remove casualties/.test(t)) s.add("cas");
+    if (/after removing casualties/.test(t)) s.add("after");
+    if (/for this combat round/.test(t)) s.add("card");
+    if (!s.size) s.add("roll");
+    return s;
+  }
+  /* special Hunt tile named on a card, e.g. "[1, reveal, stop]" */
+  function huntTile(c) {
+    const m = c.lines.map((l) => l[1]).join(" ").match(/special Hunt tile \[([^\]]+)\]/);
+    if (!m) return null;
+    const parts = m[1].split(",").map((s) => s.trim().toLowerCase());
+    const val = parts[0].replace("die icon", "die");
+    return { side: c.faction, val, icons: parts.slice(1).filter((p) => ["reveal", "stop"].includes(p)), eye: val === "eye" };
+  }
+  function tileHtml(t) {
+    if (t.side === "fp" && t.val === "0") return `<div class="htile"><img src="img/tile/fellowship-special.png" alt="Special Hunt tile: 0"></div>`;
+    const face = t.val === "die" ? `<span class="big">${svg(IC.die)}</span>` : t.val === "eye" ? `<span class="big">${die("sh", "special")}</span>` : `<b>${esc(t.val.replace("-", "−"))}</b>`;
+    return `<div class="htile ${t.side === "sh" ? "sh" : ""} ${t.icons.length ? "has-ic" : ""}" role="img" aria-label="Special Hunt tile: ${esc([t.val, ...t.icons].join(", "))}">${face}${t.icons.length ? `<span class="ic">${t.icons.map((i) => `<i title="${i}">${svg(IC[i])}</i>`).join("")}</span>` : ""}</div>`;
+  }
+  const tileCaption = (t) => [t.val === "die" ? "Damage: roll a die" : t.val === "eye" ? "Damage: the Eye" : `Damage ${t.val.replace("-", "−")}`, ...t.icons.map(cap)].join(" · ");
+
+  /* ================================================================ card renderers */
+  const deckSize = (c) => c.deck === "character_card" ? (c.faction === "fp" ? 11 : 3) : 24;
+  const sideCls = (c) => c.faction === "fp" ? "fp" : "sh";
+  const deckName = (c) => c.deck === "character" ? "Character deck" : c.deck === "strategy" ? "Strategy deck" : "Character card";
+  const shortId = (c) => (c.deck === "character_card" ? (c.faction === "fp" ? "Co" : "Mi") : c.type ? c.type[0] : "C") + c.n;
+  const typeKey = (c) => (c.type || "Character").toLowerCase();
+  const PORTRAIT = { "Gimli": "gimli", "Boromir": "boromir", "Legolas": "legolas", "Gandalf the Grey": "gandalf", "Strider": "strider", "Peregrin Took": "peregrin", "Meriadoc Brandybuck": "meriadoc", "Gandalf the White": "gandalf", "Aragorn": "strider", "Gollum": "gollum", "The Ring-bearers": "ringbearers", "Saruman": "saruman", "The Mouth of Sauron": "mouth", "The Witch-king": "witchking" };
+  // rulebook p.25 and p.34: Gandalf, Aragorn, Meriadoc and Peregrin carry the Free Peoples symbol (any nation)
+  const ACTIVATES = { "Gimli": "dwarves", "Legolas": "elves", "Boromir": "gondor", "Strider": "north", "Gandalf the Grey": "any", "Gandalf the White": "any", "Aragorn": "any", "Peregrin Took": "any", "Meriadoc Brandybuck": "any", "Saruman": "isengard", "The Witch-king": "sauron", "The Mouth of Sauron": "sauron" };
+
+  function renderOrig(c) {
+    const line = ([k, t]) => k === "pre" ? `<b>${esc(t)}</b>` : k === "discard" ? `<i>${esc(t)}</i>` : `<span>${esc(t)}</span>`;
+    const sd = sideCls(c);
+    if (c.deck === "character_card") {
+      return `<div class="wc orig ${sd}"><div class="obg"></div>
+        <div class="ohead"><span class="orb sm"></span><div class="otitle">${esc(c.title)}<br><span style="font-size:.72em">${esc(c.subtitle)}</span></div></div>
+        <div class="obody fit"><span style="text-align:center">${esc(c.stats)}</span>${c.lines.map(line).join("")}</div>
+        <div class="ofoot"><span></span><span>${c.n}/${deckSize(c)}</span></div></div>`;
+    }
+    const cb = c.combat || { title: "", init: "", lines: [] };
+    return `<div class="wc orig ${sd}"><div class="obg"></div>
+      <div class="ohead"><span class="orb sm">${die(sd, "event")}</span><div class="otitle">${esc(c.title)}</div><span class="orb sm">${die(sd, typeKey(c))}</span></div>
+      <div class="obody fit">${c.lines.map(line).join("")}</div>
+      <div class="ocombat fit"><div class="octitle"><span class="orb sm" style="width:7cqw;height:7cqw"></span>${esc(cb.title)}</div>${cb.lines.map(line).join("")}</div>
+      <div class="ofoot"><span>${esc(cb.init)}</span><span>${c.n}/${deckSize(c)}</span></div></div>`;
+  }
+
+  const ring = (poly) => "M" + poly.map((p) => p.join(" ")).join("L") + "Z";
+  /* zoomed board inset: crop around the named regions, outline each in its nation colour */
+  function locator(ids) {
+    const rs = ids.map((id) => REGID[id]).filter(Boolean);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of rs) for (const [x, y] of r.polygon) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    let w = Math.max(x1 - x0 + 100, 360), h = Math.max(y1 - y0 + 80, 203);
+    if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
+    let vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2;
+    vx = Math.max(0, Math.min(BW - w, vx)); vy = Math.max(0, Math.min(BH - h, vy));
+    const sw = w / 360;
+    return `<div class="inset"><svg viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Board detail: ${esc(rs.map((r) => r.name).join(", "))}">
+      <image href="img/board.jpg" width="${BW}" height="${BH}"/>
+      <path class="dim" fill-rule="evenodd" d="M0 0H${BW}V${BH}H0Z ${rs.map((r) => ring(r.polygon)).join(" ")}"/>
+      ${rs.map((r) => `<path d="${ring(r.polygon)}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="${(9 * sw).toFixed(1)}" stroke-linejoin="round"/><path class="rshape" d="${ring(r.polygon)}" fill="${nColor(r.nation)}" fill-opacity=".28" stroke="${r.nation ? nColor(r.nation) : "#ffd65c"}" stroke-width="${(4 * sw).toFixed(1)}"/><path d="${ring(r.polygon)}" fill="none" stroke="#ffe9a8" stroke-width="${(1.2 * sw).toFixed(1)}"/>`).join("")}</svg></div>`;
+  }
+
+  function renderNew(c, plain, design = CS.design) {
+    const found = new Set();
+    const T = (s) => tokenize(s, found);
+    const sd = sideCls(c);
+    TOKSIDE = sd;
+    if (c.deck === "character_card") {
+      const stats = (c.stats || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
+        const m = s.match(/^(Level|Leadership)\s+(\S+)$/);
+        if (m) return `<div class="stat"><b>${esc(m[2])}</b><small>${m[1]}</small></div>`;
+        return /Action Die/.test(s) ? `<div class="stat"><b>+1</b><small>Action die</small></div>` : "";
+      }).join("");
+      // same look as a nation named in the text: soft nation-colour highlight + black icon
+      const natTok = (n) => `<span class="tk-nat" style="--nc:${nColor(n)}"><span class="ni">${svg(NI[n])}</span>${esc(NATIONS[n].name)}</span>`;
+      const act = ACTIVATES[c.title];
+      let actHtml;
+      if (act === "any") actHtml = `Activates <span class="tk-nat any" style="--nc:var(--rfp-frame-2)"><span class="ni wotw">${die("fp", "special")}</span>any Free Peoples nation</span>`;
+      else if (act) actHtml = `${c.faction === "fp" ? "Activates" : "Belongs to"} ${natTok(act)}`;
+      else actHtml = `Activates no nation`;
+      const ab = c.lines.map(([, t]) => {
+        const txt = plain ? reword(t).text : t;
+        const m = txt.match(/^([A-Z][\w' !-]{2,40}?)\. (.*)$/);
+        return m ? `<p class="abil"><span class="lead">${esc(m[1])}</span>${T(m[2])}</p>` : `<p class="abil">${T(txt)}</p>`;
+      }).join("");
+      return { html: `<div class="wc new ${styleCls(design)} ${sd}"><div class="face char">
+        <div class="hd"><img class="portrait" src="img/fig/${PORTRAIT[c.title]}.png" alt=""><div><div class="tt">${esc(c.title)}</div><div class="tl">${esc(c.subtitle)}</div></div><span class="cno" style="font:700 2.6cqw var(--f-display);color:var(--ink2);align-self:start">${c.n}/${deckSize(c)}</span></div>
+        <div class="stats">${stats}</div>
+        <div class="activates">${actHtml}</div>
+        <div class="ev fit" style="padding-bottom:4.5cqw">${ab}</div></div></div>`, found, edits: 0, hand: false };
+    }
+    const w = plain && WORD[c.id];
+    const ev = structure(c.lines, plain);
+    if (w) { ev.pre = w.pre ?? ev.pre; ev.steps = w.steps ?? (w.while || w.end ? [] : ev.steps); ev.whl = w.while ?? ev.whl; ev.end = w.end ?? ev.end; if (w.while || w.end) ev.table = true; }
+    const cb = c.combat, cs = structure(cb.lines, plain);
+    const stg = stagesOf(cb.lines.map((l) => l[1]).join(" "));
+    const tile = huntTile(c);
+
+    let evh = "";
+    if (ev.table) evh += `<span class="ribbon">Stays on the table</span>`;
+    if (ev.pre) evh += `<p class="req"><span class="lead">Requires</span>${T(ev.pre)}</p>`;
+    if (ev.steps.length) evh += `<ol class="steps ${ev.steps.length === 1 ? "one" : ""}">${ev.steps.map((s) => `<li><span>${T(s)}</span></li>`).join("")}</ol>`;
+    if (ev.whl) evh += `<p class="whl"><span class="lead">While in play</span>${T(ev.whl)}</p>`;
+    if (ev.end) evh += `<p class="end"><span class="lead">Leaves play</span>${T(ev.end)}</p>`;
+    const places = [...found];
+    if (tile) evh += `<div class="tilebox">${tileHtml(tile)}<span class="cap">${esc(tileCaption(tile))}</span></div>`;
+    else if (places.length && CS.inset === "on") evh += locator(places);
+    let cbh = cs.pre ? `<p class="req"><span class="lead">Requires</span>${T(cs.pre)}</p>` : "";
+    cbh += `<p>${cs.steps.map(T).join(" ")}</p>`;
+    const init = esc((cb.init || "").replace("-", "–"));
+    const html = `<div class="wc new ${styleCls(design)} ${sd}"><div class="face">
+      <div class="hd"><span class="orb" title="Play with an Event die">${die(sd, "event")}</span><div><div class="tt">${esc(c.title)}</div></div><span class="orb" title="Or with a ${esc(c.type)} die">${die(sd, typeKey(c))}</span></div>
+      <div class="ev fit">${evh}</div>
+      <div class="split">or in battle</div>
+      <div class="cb fit"><div class="cbt">${esc(cb.title)}</div>${cbh}</div>
+      <div class="ft"><span>${init}</span><span>${c.n}/${deckSize(c)}</span></div>
+    </div></div>`;
+    return { html, found, edits: ev.edits + cs.edits, ev, cs, stg, hand: !!w, tile };
+  }
+
+  /* size a card's text to fill it: one shared scale --k for its text zones, by binary search.
+     Redesigns may grow (short cards stay full); the printed layout only shrinks, to stay faithful. */
+  function fitCard(wc) {
+    const els = $$(".fit", wc); if (!els.length) return;
+    const set = (k) => els.forEach((e) => e.style.setProperty("--k", k.toFixed(3)));
+    const ok = () => els.every((e) => e.scrollHeight <= e.clientHeight + 1);
+    let lo = 0.5, hi = wc.classList.contains("orig") ? 1 : 1.45;
+    set(hi); if (ok()) return;
+    for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; set(mid); if (ok()) lo = mid; else hi = mid; }
+    set(lo);
+  }
+  const fit = (root) => (root.classList?.contains("wc") ? [root] : $$(".wc", root)).forEach(fitCard);
+
+  /* ================================================================ gallery + zoom */
+  const FILTERS = [
+    ["fp", "Free Peoples", (c) => c.faction === "fp", "side"], ["sh", "Shadow", (c) => c.faction === "sh", "side"],
+    ["Character", "Character events", (c) => c.type === "Character", "type"], ["Army", "Army events", (c) => c.type === "Army", "type"],
+    ["Muster", "Muster events", (c) => c.type === "Muster", "type"], ["character_card", "Companions & Minions", (c) => c.deck === "character_card", "type"],
+    ["places", "Names a place", (c) => c._places.size > 0, "x"], ["tile", "Adds a Hunt tile", (c) => !!huntTile(c), "x"], ["hand", "Hand-reworded", (c) => !!WORD[c.id], "x"],
+  ];
+  const GROUPS = [["fp|character", "Free Peoples · Character deck", "rfp-frame"], ["fp|strategy", "Free Peoples · Strategy deck", "rfp-frame"], ["sh|character", "Shadow · Character deck", "rsh-frame"], ["sh|strategy", "Shadow · Strategy deck", "rsh-frame"], ["fp|character_card", "Companions", "rfp-frame"], ["sh|character_card", "Minions", "rsh-frame"]];
+  function cardMatches(c) {
+    const groups = {};
+    for (const [k, , fn, g] of FILTERS) if (gal.filt.has(k)) (groups[g] ||= []).push(fn);
+    for (const fns of Object.values(groups)) if (!fns.some((f) => f(c))) return false;
+    if (gal.q) {
+      const hay = fold([c.title, c.subtitle || "", ...c.lines.map((l) => l[1]), c.combat?.title || "", ...(c.combat?.lines || []).map((l) => l[1])].join(" "));
+      if (!hay.includes(fold(gal.q))) return false;
+    }
+    return true;
+  }
+  let fitQueue = [], fitting = false;
+  function queueFit(els) {
+    fitQueue.push(...els);
+    if (fitting) return;
+    fitting = true;
+    const step = () => {
+      if (activeTab !== "cards") { fitting = false; return; }
+      fitQueue.splice(0, 8).forEach(fit);
+      if (fitQueue.length) requestAnimationFrame(step); else fitting = false;
+    };
+    requestAnimationFrame(step);
+  }
+  function renderStyleOpts() {
+    $("#styleopts").innerHTML = STYLE_OPTS.map(([k, label, opts]) => `<div class="opt"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button data-sk="${k}" data-sv="${v}" aria-pressed="${CS[k] === v}">${l}</button>`).join("")}</div></div>`).join("");
+    $("#stylesum").textContent = `${DESIGNS.find((d) => d[0] === CS.design)[1]} design. Open “All designs” on any card to compare them.`;
+  }
+  function renderGallery() {
+    $("#filters").innerHTML = FILTERS.map(([k, l]) => `<button class="chipbtn" data-f="${k}" aria-pressed="${gal.filt.has(k)}">${l}</button>`).join("");
+    let html = "";
+    gal.list = [];
+    for (const [g, label, col] of GROUPS) {
+      const cs = CARDS.filter((c) => `${c.faction}|${c.deck}` === g && cardMatches(c));
+      if (!cs.length) continue;
+      gal.list.push(...cs.map((c) => c.id));
+      html += `<div class="ghead"><span class="side" style="background:var(--${col})"></span><h3>${label}</h3><span>${cs.length} card${cs.length > 1 ? "s" : ""}</span></div><div class="grid">` +
+        cs.map((c) => `<button class="gitem" data-id="${c.id}" aria-label="Zoom in on ${esc(c.title)}"><div class="cardbox">${gal.show === "new" ? renderNew(c, true).html : renderOrig(c)}</div><span class="cap">${shortId(c)} · ${esc(c.title)}</span></button>`).join("") + "</div>";
+    }
+    $("#gallery").innerHTML = html || `<p class="note" style="padding:30px 0">No cards match. Clear a filter or the search.</p>`;
+    $("#gcount").textContent = `${gal.list.length} of ${CARDS.length} cards`;
+    fitQueue = [];
+    queueFit($$(".gitem .cardbox", $("#gallery")));
+  }
+  function initGallery() {
+    const size = store.get("wotr-gsize", 190);
+    $("#gsize").value = size;
+    $("#gallery").style.setProperty("--gw", size + "px");
+    $("#gsize").addEventListener("input", (e) => { $("#gallery").style.setProperty("--gw", e.target.value + "px"); store.set("wotr-gsize", +e.target.value); });
+    $("#gsize").addEventListener("change", () => queueFit($$(".gitem .cardbox", $("#gallery"))));
+    renderStyleOpts();
+    $("#styleopts").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sk]"); if (!b) return;
+      CS[b.dataset.sk] = b.dataset.sv; store.set("wotr-cardstyle", CS);
+      renderStyleOpts(); renderGallery(); if (!$("#zoom").hidden) renderZoom();
+    });
+    $("#filters").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-f]"); if (!b) return;
+      gal.filt.has(b.dataset.f) ? gal.filt.delete(b.dataset.f) : gal.filt.add(b.dataset.f);
+      renderGallery();
+    });
+    let qt;
+    $("#q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { gal.q = e.target.value.trim(); renderGallery(); }, 160); });
+    const seg = (ids, vals, fn) => ids.forEach((id, i) => $(id).addEventListener("click", () => { ids.forEach((x, j) => $(x).setAttribute("aria-pressed", i === j)); fn(vals[i]); }));
+    seg(["#g-new", "#g-old"], ["new", "old"], (v) => { gal.show = v; renderGallery(); });
+    $("#gallery").addEventListener("click", (e) => { const b = e.target.closest(".gitem"); if (b) openZoom(b.dataset.id); });
+    seg(["#m-side", "#m-swipe", "#m-new", "#m-all"], ["side", "swipe", "new", "all"], (v) => { zm.mode = v; renderZoom(); });
+    seg(["#w-plain", "#w-official"], ["plain", "official"], (v) => { zm.wording = v; renderZoom(); });
+    $("#actual").addEventListener("change", (e) => { zm.actual = e.target.checked; renderZoom(); });
+    $("#z-close").addEventListener("click", closeZoom);
+    $("#z-prev").addEventListener("click", () => stepZoom(-1));
+    $("#z-next").addEventListener("click", () => stepZoom(1));
+    $("#zoom").addEventListener("click", (e) => { if (e.target.id === "zoom") closeZoom(); });
+    $("#pair").addEventListener("input", (e) => { if (e.target.id === "cut") $(".swipe").style.setProperty("--cut", e.target.value + "%"); });
+    $("#pair").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-use]"); if (!b) return;
+      CS.design = b.dataset.use; store.set("wotr-cardstyle", CS); renderStyleOpts(); renderGallery(); renderZoom();
+    });
+    $("#notes").addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) { closeZoom(); location.hash = "map"; setTimeout(() => showRegion(b.dataset.goto, true), 60); } });
+    document.addEventListener("keydown", (e) => {
+      if ($("#zoom").hidden) return;
+      if (e.key === "Escape") closeZoom();
+      else if (e.key === "ArrowLeft") stepZoom(-1);
+      else if (e.key === "ArrowRight") stepZoom(1);
+    });
+    if (!FINAL && window.matchMedia("(max-width: 640px)").matches) { zm.mode = "swipe"; $("#m-side").setAttribute("aria-pressed", "false"); $("#m-swipe").setAttribute("aria-pressed", "true"); }
+    renderGallery();
+  }
+  let zoomReturn = null;
+  function openZoom(id) {
+    zm.id = id; zoomReturn = document.activeElement;
+    $("#zoom").hidden = false; document.documentElement.style.overflow = "hidden";
+    renderZoom(); $("#z-close").focus();
+  }
+  function closeZoom() { $("#zoom").hidden = true; document.documentElement.style.overflow = ""; zoomReturn?.focus?.(); }
+  function stepZoom(d) {
+    const list = gal.list.length ? gal.list : CARDS.map((c) => c.id);
+    const i = list.indexOf(zm.id);
+    zm.id = list[(i + d + list.length) % list.length]; renderZoom();
+  }
+  function renderZoom() {
+    const c = CARDS.find((x) => x.id === zm.id); if (!c) return;
+    const plain = zm.wording === "plain", nw = renderNew(c, plain), pair = $("#pair");
+    $("#zoom-title").textContent = c.title;
+    pair.classList.toggle("actual", zm.actual);
+    pair.classList.toggle("all", zm.mode === "all");
+    $(".zoom-body").classList.toggle("wide", zm.mode === "all");
+    if (zm.mode === "side") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure><figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox">${nw.html}</div></figure>`;
+    else if (zm.mode === "new") pair.innerHTML = `<figure>${FINAL ? "" : `<figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption>`}<div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
+    else if (zm.mode === "all") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure>` +
+      DESIGNS.map(([k, l]) => `<figure><figcaption>${l}${k === CS.design ? " · in use" : ""}</figcaption><div class="cardbox">${renderNew(c, plain, k).html}</div>${k === CS.design ? `<span class="note">In use</span>` : `<button class="btn" data-use="${k}">Use ${l}</button>`}</figure>`).join("");
+    else pair.innerHTML = `<figure><figcaption>◀ Printed · Redesign ▶</figcaption><div class="swipe" style="--cut:50%"><div class="cardbox">${renderOrig(c)}</div><div class="cardbox after-layer">${nw.html}</div><div class="handle"></div></div>
+        <input type="range" class="swipe-range" id="cut" min="0" max="100" value="50" aria-label="Move the divider between printed and redesigned card"></figure>`;
+    fit(pair);
+    const li = [];
+    if (c.deck === "character_card") {
+      li.push("<b>Portrait</b> from the actual miniature.");
+      li.push("<b>Which nation it activates</b>, with that nation's counter, which the printed card shows only as a small symbol.");
+      li.push("<b>Stats as medallions:</b> Level, Leadership and the extra Action die.");
+    } else {
+      li.push(`<b>Real die icons:</b> the Event die (left) and the ${esc(c.type)} die (right) can play this card.`);
+      if (nw.tile) li.push("<b>The Hunt tile itself</b> is shown, with its damage and icons spelled out.");
+      if (nw.ev.pre) li.push("<b>Requirement first,</b> set apart from the effect.");
+      if (nw.ev.table) li.push("<b>Table card:</b> “Stays on the table” ribbon, with “While in play” and “Leaves play”.");
+      if (nw.ev.steps.length > 1) li.push(`<b>${nw.ev.steps.length} numbered steps</b> instead of one paragraph.`);
+      li.push(`<b>Initiative ${esc(c.combat.init)}</b> stays bottom-left, as on the printed card.`);
+    }
+    if (nw.found.size) li.push(`<b>Places, in their nation's colour:</b> ${[...nw.found].map((id) => `<button class="linkish" data-goto="${id}">${esc(REGID[id].name)}</button>`).join(", ")}.`);
+    if (plain && c.deck !== "character_card") li.push(nw.hand ? "<b>Plain wording:</b> hand-written, same rules." : `<b>Plain wording:</b> ${nw.edits} automatic edits.`);
+    $("#notes").innerHTML = `<h3>What changed</h3><ul>${li.map((x) => `<li>${x}</li>`).join("")}</ul><p class="note">Style options above the gallery apply here too. ← → for the previous or next card, Esc to close.</p>`;
+  }
+
+  /* ================================================================ boards */
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+  function makeBoard(host, { pan = false } = {}) {
+    host.innerHTML = `<div class="boardinner"><img src="img/board.jpg" alt="War of the Ring game board" width="${BW}" height="${BH}" draggable="false"><svg class="ov" viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none"></svg></div>`;
+    const inner = $(".boardinner", host), s = $("svg", host);
+    const L = {}; for (const n of ["tint", "polys", "grid", "labels", "marks", "fx"]) L[n] = el("g", { class: n }, s);
+    let z = { x: BW / 2, y: BH / 2, s: 1 };
+    const clamp = () => {
+      const half = (v, S) => v / 2 / z.s; // visible half-extent in board units
+      z.x = Math.min(BW - half(BW), Math.max(half(BW), z.x)); z.y = Math.min(BH - half(BH), Math.max(half(BH), z.y));
+    };
+    const apply = () => {
+      const W = host.clientWidth, H = W * BH / BW;
+      if (!W) return;
+      clamp();
+      const k = W / BW;
+      inner.style.transform = z.s === 1 ? "none" : `translate(${W / 2 - z.s * z.x * k}px, ${H / 2 - z.s * z.y * k}px) scale(${z.s})`;
+    };
+    new ResizeObserver(apply).observe(host);
+    const api = {
+      host, svg: s, L, moved: false,
+      get scale() { return z.s; },
+      zoomTo(x, y, sc) { z = { x, y, s: sc }; apply(); },
+      zoomBy(f) { z.s = Math.max(1, Math.min(5, z.s * f)); apply(); },
+      reset() { z = { x: BW / 2, y: BH / 2, s: 1 }; apply(); },
+    };
+    if (pan) {
+      let d = null;
+      host.addEventListener("pointerdown", (e) => { if (z.s > 1) d = { x: e.clientX, y: e.clientY, zx: z.x, zy: z.y }; api.moved = false; });
+      host.addEventListener("pointermove", (e) => {
+        if (!d) return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (!api.moved && Math.hypot(dx, dy) < 5) return;
+        if (!api.moved) { api.moved = true; inner.classList.add("dragging"); host.setPointerCapture(e.pointerId); }
+        const k = host.clientWidth / BW * z.s;
+        z.x = d.zx - dx / k; z.y = d.zy - dy / k; apply();
+      });
+      const up = () => { d = null; inner.classList.remove("dragging"); };
+      host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
+      host.addEventListener("wheel", (e) => { e.preventDefault(); api.zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
+    }
+    return api;
+  }
+  function drawGrid(b) {
+    const cw = BW / 14, rh = BH / 10;
+    for (let i = 1; i < 14; i++) el("line", { x1: i * cw, y1: 0, x2: i * cw, y2: BH }, b.L.grid);
+    for (let j = 1; j < 10; j++) el("line", { x1: 0, y1: j * rh, x2: BW, y2: j * rh }, b.L.grid);
+    for (let i = 0; i < 14; i++) el("text", { x: i * cw + cw / 2, y: 28, "text-anchor": "middle", class: "gridlab" }, b.L.grid).textContent = String.fromCharCode(65 + i);
+    for (let j = 0; j < 10; j++) el("text", { x: 10, y: j * rh + rh / 2 + 8, class: "gridlab" }, b.L.grid).textContent = j + 1;
+  }
+  function outline(g, r) { el("path", { d: ring(r.polygon), class: "sel-halo" }, g); el("path", { d: ring(r.polygon), class: "sel-line" }, g); }
+
+  /* ================================================================ map finder */
+  let MAP = null, mapSel = null;
+  function initMap() {
+    MAP = makeBoard($("#mapboard"), { pan: true });
+    drawGrid(MAP);
+    for (const r of REG) {
+      if (r.nation) el("path", { d: ring(r.polygon), fill: nColor(r.nation) }, MAP.L.tint);
+      const p = el("path", { d: ring(r.polygon), class: "poly", "data-id": r.id }, MAP.L.polys);
+      el("title", {}, p).textContent = `${r.name} (${r.grid})`;
+      el("text", { x: r.x, y: r.y + 5, "text-anchor": "middle", class: "rlab" + (r.settlement && r.settlement !== "Fortification" ? " big" : "") }, MAP.L.labels).textContent = r.name;
+    }
+    MAP.L.tint.setAttribute("class", "tint");
+    const setLayers = () => { MAP.L.labels.style.display = $("#lab-all").checked ? "" : "none"; MAP.L.tint.style.display = $("#lab-tint").checked ? "" : "none"; };
+    setLayers();
+    $("#lab-all").addEventListener("change", setLayers);
+    $("#lab-tint").addEventListener("change", setLayers);
+    const cut = $("#mapcut"), applyCut = () => { MAP.svg.style.clipPath = `inset(0 0 0 ${100 - cut.value}%)`; };
+    applyCut(); cut.addEventListener("input", applyCut);
+    MAP.svg.addEventListener("click", (e) => {
+      if (MAP.moved) return; // that was a pan, not a click
+      const p = e.target.closest(".poly"); if (!p) return;
+      if (p.dataset.id === mapSel) clearRegion(); else showRegion(p.dataset.id, MAP.scale < 1.5);
+    });
+    $("#map-reset").addEventListener("click", () => MAP.reset());
+    $("#map-in").addEventListener("click", () => MAP.zoomBy(1.4));
+    $("#map-out").addEventListener("click", () => MAP.zoomBy(1 / 1.4));
+    $("#map-clear").addEventListener("click", clearRegion);
+
+    const inp = $("#mapq"), list = $("#mapq-list");
+    let opts = [], act = -1;
+    const close = () => { list.hidden = true; inp.setAttribute("aria-expanded", "false"); act = -1; };
+    const draw = () => {
+      const q = fold(inp.value.trim());
+      opts = q ? REG.filter((r) => fold(r.name).includes(q)).sort((a, b) => fold(a.name).indexOf(q) - fold(b.name).indexOf(q)).slice(0, 12) : [];
+      list.innerHTML = opts.map((r, i) => `<li role="option" id="opt-${i}" aria-selected="${i === act}" data-id="${r.id}"><span style="width:10px;height:10px;border-radius:2px;background:${nColor(r.nation)}"></span>${esc(r.name)}<span class="g">${r.grid}</span></li>`).join("");
+      list.hidden = !opts.length; inp.setAttribute("aria-expanded", String(!!opts.length));
+      inp.setAttribute("aria-activedescendant", act >= 0 ? `opt-${act}` : "");
+    };
+    inp.addEventListener("input", () => { act = -1; draw(); });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { act = Math.min(opts.length - 1, act + 1); draw(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); draw(); e.preventDefault(); }
+      else if (e.key === "Enter" && opts.length) { showRegion(opts[Math.max(0, act)].id, true); close(); }
+      else if (e.key === "Escape") close();
+    });
+    list.addEventListener("mousedown", (e) => { const li = e.target.closest("li"); if (li) { e.preventDefault(); showRegion(li.dataset.id, true); close(); } });
+    inp.addEventListener("blur", () => setTimeout(close, 120));
+    document.addEventListener("keydown", (e) => { if (activeTab === "map" && e.key === "Escape" && !e.target.closest("input")) clearRegion(); });
+
+    const groups = {};
+    for (const r of [...REG].sort((a, b) => fold(a.name).localeCompare(fold(b.name)))) (groups[fold(r.name).replace(/^the /, "")[0].toUpperCase()] ||= []).push(r);
+    $("#regindex").innerHTML = Object.entries(groups).sort().map(([k, rs]) => `<h4>${k}</h4>` + rs.map((r) => `<button data-id="${r.id}"><span class="sw" style="background:${nColor(r.nation)}"></span><span class="nm">${esc(r.name)}</span><span class="g">${r.grid}</span></button>`).join("")).join("");
+    $("#regindex").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) { showRegion(b.dataset.id, true); window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); } });
+    clearRegion();
+  }
+  function clearRegion() {
+    mapSel = null; MAP.L.fx.innerHTML = "";
+    $("#mapinfo").innerHTML = `<span class="kicker">No region selected</span><p class="note">Search above, select a region on the board, or pick one from the index below. Select a region again, or press Esc, to clear it.</p>`;
+  }
+  function showRegion(id, zoom) {
+    const r = REGID[id]; if (!r) return;
+    mapSel = id;
+    MAP.L.fx.innerHTML = "";
+    el("path", { d: `M0 0H${BW}V${BH}H0Z ${ring(r.polygon)}`, "fill-rule": "evenodd", class: "spot" }, MAP.L.fx);
+    for (const a of r.adjacency) if (REGID[a]) el("path", { d: ring(REGID[a].polygon), class: "adj-line" }, MAP.L.fx);
+    outline(MAP.L.fx, r);
+    el("text", { x: r.x, y: r.y + 6, "text-anchor": "middle", class: "rlab big sel-lab" }, MAP.L.fx).textContent = r.name;
+    if (zoom) { MAP.zoomTo(r.x, r.y, 2.4); $("#mapcut").value = 100; $("#mapcut").dispatchEvent(new Event("input")); }
+    const cards = CARDS.filter((c) => c._places.has(id));
+    const su = r.setup ? Object.entries(r.setup).map(([k, v]) => unitPill(k, v, r.nation || "gondor")).join("") : "Nothing";
+    $("#mapinfo").innerHTML = `<span class="kicker">Grid ${r.grid}</span><h3>${esc(r.name)}</h3>
+      <div class="chiprow">${nChip(r.nation)}${r.settlement ? `<span class="tag">${r.settlement}</span>` : ""}${r.vp ? `<span class="tag">${r.vp} VP</span>` : ""}</div>
+      <dl class="kv"><dt>Starts with</dt><dd><div class="units" style="flex-wrap:wrap">${su}</div></dd>
+      <dt>Borders</dt><dd>${r.adjacency.map((a) => REGID[a] ? `<button class="linkish" data-r="${a}">${esc(REGID[a].name)}</button>` : "").join(", ")}</dd>
+      <dt>On cards</dt><dd>${cards.length ? cards.map((c) => `<button class="linkish" data-c="${c.id}">${esc(c.title)}</button>`).join(", ") : "Not named on any card"}</dd></dl>
+      <button class="btn small" id="map-clear2">Clear selection</button>`;
+    $("#map-clear2").addEventListener("click", clearRegion);
+  }
+  function unitPill(kind, n, nation) {
+    const lab = { regular: "Regular", elite: "Elite", leader: "Leader", nazgul: "Nazgûl" }[kind];
+    return `<span class="unit"><span style="color:${kind === "nazgul" ? "var(--ink)" : nColor(nation)}">${svg(IC[kind])}</span>${n} ${lab}${n > 1 && kind !== "nazgul" ? "s" : ""}</span>`;
+  }
+
+  /* ================================================================ setup */
+  const MAP_ORDER = {
+    fp: ["Grey Havens", "Ered Luin", "The Shire", "Bree", "North Downs", "Rivendell", "Carrock", "Woodland Realm", "Dale", "Erebor", "Iron Hills", "Lórien", "Fords of Isen", "Helm's Deep", "Edoras", "Dol Amroth", "Pelargir", "Minas Tirith", "Osgiliath"],
+    sh: ["North Dunland", "South Dunland", "Orthanc", "Mount Gundabad", "Moria", "Dol Guldur", "North Rhûn", "South Rhûn", "Morannon", "Barad-dûr", "Minas Morgul", "Gorgoroth", "Nurn", "Umbar", "Near Harad", "Far Harad"],
+  };
+  const NATION_ORDER = { fp: ["dwarves", "elves", "gondor", "north", "rohan"], sh: ["isengard", "sauron", "southrons"] };
+  const RULEBOOK = {
+    fp: ["Erebor", "Ered Luin", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Minas Tirith", "Dol Amroth", "Osgiliath", "Pelargir", "Bree", "Carrock", "Dale", "North Downs", "The Shire", "Edoras", "Fords of Isen", "Helm's Deep"],
+    sh: ["Orthanc", "North Dunland", "South Dunland", "Barad-dûr", "Dol Guldur", "Gorgoroth", "Minas Morgul", "Moria", "Mount Gundabad", "Nurn", "Morannon", "Far Harad", "Near Harad", "North Rhûn", "South Rhûn", "Umbar"],
+  };
+  let SB = null;
+  const st = { side: "fp", mode: "map", i: { fp: 0, sh: 0 }, overview: false };
+  let custom = {};
+  const byName = (n) => REG.find((r) => fold(r.name) === fold(n));
+  const setupNation = (r) => r.nation || "gondor"; // Osgiliath is a neutral fortification; rulebook p.16 lists its units under Gondor
+  /* nation order: one nation at a time, each read across the board; tuned by hand at the table */
+  const BY_NATION = {
+    fp: ["Ered Luin", "Erebor", "Iron Hills", "Grey Havens", "Rivendell", "Woodland Realm", "Lórien", "Dol Amroth", "Pelargir", "Osgiliath", "Minas Tirith", "North Downs", "The Shire", "Bree", "Carrock", "Dale", "Fords of Isen", "Helm's Deep", "Edoras"],
+    sh: ["North Dunland", "South Dunland", "Orthanc", "Mount Gundabad", "Moria", "Dol Guldur", "Morannon", "Barad-dûr", "Minas Morgul", "Gorgoroth", "Nurn", "North Rhûn", "South Rhûn", "Near Harad", "Far Harad", "Umbar"],
+  };
+  const nationOrder = (side) => BY_NATION[side];
+  const okey = () => `${st.side}|${st.mode}`;
+  const order = () => custom[okey()] || (st.mode === "map" ? MAP_ORDER[st.side] : nationOrder(st.side));
+  const rulebookNo = (side, name) => RULEBOOK[side].indexOf(name) + 1;
+  function initSetup() {
+    custom = store.get("wotr-setup-order3", {});
+    SB = makeBoard($("#setupboard"));
+    const seg = (ids, key, vals) => ids.forEach((id, i) => $(id).addEventListener("click", () => { st[key] = vals[i]; ids.forEach((x, j) => $(x).setAttribute("aria-pressed", i === j)); st.overview = false; drawSetup(); }));
+    seg(["#sp-fp", "#sp-sh"], "side", ["fp", "sh"]);
+    seg(["#so-map", "#so-nation"], "mode", ["map", "nation"]);
+    $("#setup-overview").addEventListener("click", () => { st.overview = true; SB.reset(); });
+    $("#setup-reset").addEventListener("click", () => { st.i[st.side] = 0; st.overview = false; drawSetup(); });
+    $("#order-reset").addEventListener("click", () => { delete custom[okey()]; store.set("wotr-setup-order3", custom); drawSetup(); });
+    SB.svg.addEventListener("click", (e) => { const g = e.target.closest(".mk"); if (g) go(+g.dataset.i); });
+    $("#stepcard").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-step]"); if (b) go(st.i[st.side] + +b.dataset.step);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (activeTab !== "setup" || e.target.closest("input, textarea, select")) return;
+      if (e.key === "ArrowRight") { go(st.i[st.side] + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { go(st.i[st.side] - 1); e.preventDefault(); }
+    });
+    initOrderList();
+    drawSetup(); drawTray(); drawChecklist();
+  }
+  function go(i) { st.i[st.side] = Math.max(0, Math.min(order().length, i)); st.overview = false; drawSetup(); }
+  function figPhotos(setup, nation) {
+    const imgs = [];
+    for (const k of ["regular", "elite", "leader", "nazgul"]) for (let j = 0; j < (setup[k] || 0); j++) {
+      const src = k === "nazgul" ? "nazgul" : `${nation}-${k}`;
+      imgs.push(`<img class="${k}" src="img/fig/${src}.png" alt="${NATIONS[nation].name} ${k}">`);
+    }
+    return imgs;
+  }
+  function drawSetup() {
+    const ord = order(), i = st.i[st.side], done = i >= ord.length, P = st.side === "fp" ? "F" : "S";
+    SB.L.marks.innerHTML = ""; SB.L.fx.innerHTML = "";
+    ord.forEach((name, j) => {
+      const r = byName(name);
+      const g = el("g", { class: "mk" + (j < i ? " done" : j === i ? " cur" : ""), "data-i": j }, SB.L.marks);
+      el("circle", { cx: r.x, cy: r.y - 38, r: 21, fill: nColor(setupNation(r)) }, g);
+      el("text", { x: r.x, y: r.y - 38, style: `fill:${inkOn(setupNation(r))}` }, g).textContent = P + (j + 1);
+      el("title", {}, g).textContent = `${P}${j + 1} ${name}`;
+    });
+    if (!done) {
+      const r = byName(ord[i]);
+      outline(SB.L.fx, r);
+      el("circle", { cx: r.x, cy: r.y - 38, r: 30, class: "pulse" }, SB.L.fx);
+      SB.L.marks.appendChild(SB.L.marks.querySelector(".mk.cur"));
+      if (!st.overview) SB.zoomTo(r.x, r.y - 20, 2.3);
+    } else SB.reset();
+
+    const side = st.side, total = ord.length, natName = side === "fp" ? "Free Peoples" : "Shadow";
+    const nav = `<div class="stepnav"><button class="btn" data-step="-1" ${i === 0 ? "disabled" : ""}>Back</button><button class="btn primary" data-step="${done ? -total : 1}">${done ? "Start again" : i === total - 1 ? "Placed, finish" : "Placed, next site"}</button></div>`;
+    const head = `<div class="stephead"><span class="kicker">${natName} · ${done ? "done" : `step ${P}${i + 1} of ${total}`}</span><span class="note">${st.mode === "map" ? "map order" : "by nation"}</span></div><div class="progress"><i style="width:${(Math.min(i, total) / total * 100).toFixed(1)}%"></i></div>`;
+    let body;
+    if (done) {
+      const re = Object.entries(NATDATA).filter(([n]) => NATIONS[n].side === side);
+      body = `${head}${nav}<div class="site">All ${total} sites placed</div><div class="sitemeta"><span class="note">Set the rest aside as reinforcements:</span></div>
+        <div class="figs" style="padding:12px;align-content:center;color:#eee;gap:6px">${re.map(([n, d]) => `<div class="sitemeta">${nChip(n)}${Object.entries(d.reinforcements).filter(([, v]) => v).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`).join("")}</div><div></div>`;
+    } else {
+      const r = byName(ord[i]), n = setupNation(r);
+      const photos = figPhotos(r.setup, n);
+      body = `${head}${nav}
+        <div class="site" title="${esc(r.name)}">${esc(r.name)}</div>
+        <div class="sitemeta">${nChip(n)}<span class="tag">Grid ${r.grid}</span><span class="tag study-only">Rulebook ${side === "fp" ? "blue" : "red"} ${rulebookNo(side, ord[i])}</span></div>
+        <div class="figs ${photos.length > 5 ? "many" : ""}"><div class="ground"></div><div class="row">${photos.join("")}</div><span class="lbl">The miniatures to place</span></div>
+        <div class="units">${Object.entries(r.setup).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`;
+    }
+    $("#stepcard").innerHTML = body;
+    $("#setup-hint").textContent = "Select a numbered marker to jump to it.";
+    drawOrderList();
+  }
+  let dragFrom = null;
+  function initOrderList() {
+    const ol = $("#orderlist");
+    ol.addEventListener("click", (e) => {
+      const mv = e.target.closest("[data-mv]"), li = e.target.closest("li.it"); if (!li) return;
+      const j = +li.dataset.i;
+      if (mv) { e.stopPropagation(); moveItem(j, j + +mv.dataset.mv); } else go(j);
+    });
+    ol.addEventListener("dragstart", (e) => { const li = e.target.closest("li.it"); if (!li) return; dragFrom = +li.dataset.i; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragFrom)); });
+    ol.addEventListener("dragend", () => { $$("li", ol).forEach((x) => x.classList.remove("dragging", "over")); dragFrom = null; });
+    ol.addEventListener("dragover", (e) => { const li = e.target.closest("li.it"); if (li && dragFrom !== null) { e.preventDefault(); $$("li", ol).forEach((x) => x.classList.toggle("over", x === li)); } });
+    ol.addEventListener("drop", (e) => { const li = e.target.closest("li.it"); if (li && dragFrom !== null) { e.preventDefault(); moveItem(dragFrom, +li.dataset.i); } });
+  }
+  function moveItem(from, to) {
+    const ord = [...order()];
+    if (to < 0 || to >= ord.length || from === to) return;
+    const curName = ord[st.i[st.side]];
+    const [x] = ord.splice(from, 1); ord.splice(to, 0, x);
+    custom[okey()] = ord; store.set("wotr-setup-order3", custom);
+    if (curName) st.i[st.side] = ord.indexOf(curName);
+    drawSetup();
+  }
+  function drawOrderList() {
+    const ord = order(), i = st.i[st.side], P = st.side === "fp" ? "F" : "S";
+    $("#order-note").innerHTML = FINAL ? `${st.mode === "map" ? "Sweeps the board so your hand never doubles back." : "One nation at a time, read across the board."} Drag a site, or use the arrows, to change the order. It is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}` : (st.mode === "map"
+      ? "Map order sweeps the board so your hand never doubles back. It is a first proposal and will need a few changes after real games."
+      : "By nation: one nation at a time, and inside each nation the board is read like a page, top-left to top-right, then down. The rulebook's numbers are shown on each step for cross-checking.")
+      + ` Drag a site, or use the arrows, to change the order. Your order is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}`;
+    let html = "", lastN = null;
+    ord.forEach((name, j) => {
+      const r = byName(name), n = setupNation(r);
+      if (st.mode === "nation" && n !== lastN) { html += `<li class="grp"><i style="background:${nColor(n)}"></i>${esc(NATIONS[n].name)}</li>`; lastN = n; }
+      html += `<li class="it ${j < i ? "done" : j === i ? "cur" : ""}" draggable="true" data-i="${j}"><span class="grip" aria-hidden="true">⠿</span><span class="n">${P}${j + 1}</span><span class="nm"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${nColor(n)};margin-right:6px"></span>${esc(name)} <span class="note">${Object.entries(r.setup).map(([k, v]) => v + k[0].toUpperCase()).join(" ")}</span></span>
+        <span class="mv"><button data-mv="-1" aria-label="Move ${esc(name)} earlier" ${j === 0 ? "disabled" : ""}>↑</button><button data-mv="1" aria-label="Move ${esc(name)} later" ${j === ord.length - 1 ? "disabled" : ""}>↓</button></span></li>`;
+    });
+    $("#orderlist").innerHTML = html;
+  }
+  function drawTray() {
+    const K = ["regular", "elite", "leader", "nazgul"];
+    const rows = Object.keys(NATIONS).map((n) => {
+      const on = { regular: 0, elite: 0, leader: 0, nazgul: 0 };
+      for (const r of REG) if (r.setup && setupNation(r) === n) for (const k in r.setup) on[k] += r.setup[k];
+      const re = NATDATA[n].reinforcements, cell = (v) => v || '<span style="color:var(--ink-3)">–</span>';
+      return `<tr><td>${nChip(n, NATIONS[n].code)}</td>${K.map((k) => `<td>${cell(on[k])}</td>`).join("")}${K.map((k) => `<td>${cell(re[k] || 0)}</td>`).join("")}</tr>`;
+    }).join("");
+    const h = K.map((k) => `<th>${{ regular: "Reg", elite: "Elite", leader: "Ldr", nazgul: "Naz" }[k]}</th>`).join("");
+    $("#tray").innerHTML = `<thead><tr><th></th><th colspan="4" style="text-align:center">On the board</th><th colspan="4" style="text-align:center">Reinforcements</th></tr><tr><th>Nation</th>${h}${h}</tr></thead><tbody>${rows}</tbody>`;
+  }
+  const CHECK = [
+    "Lay out the board with room at the sides for discards and dice.", "Ring-bearers figure on Rivendell.",
+    "Fellowship Progress counter on step 0, Hidden side up. Corruption counter on step 0.",
+    "Companion cards in the Guide box, Gandalf the Grey on top. Set aside Aragorn, Gandalf the White and Gollum.",
+    "Companion figures and counters in the Fellowship of the Ring box. Set aside the Gollum figure.",
+    "3 Elven Ring counters in the Free Peoples Elven Rings box, Ring side up.",
+    "Set aside the Minion cards and figures (Witch-king, Saruman, Mouth of Sauron).",
+    "Split both sides' Event cards into Character and Strategy decks by the card back. Shuffle each.",
+    "Beige Hunt tiles in an opaque cup: the Hunt Pool. Set aside the blue and red special tiles.",
+    "7 red Action dice to Shadow, 4 blue to Free Peoples. Set the 5 Combat dice aside.",
+    "Political counters on the track (see the Politics tab). Only the Elves start active among the Free Peoples.",
+    "Place the armies with the step-by-step player above.",
+  ];
+  function drawChecklist() {
+    const done = store.get("wotr-setup-check", []);
+    $("#checklist").innerHTML = CHECK.map((t, i) => `<li><label for="ck${i}"><input type="checkbox" id="ck${i}" ${done.includes(i) ? "checked" : ""}><span class="sn">${i + 1}</span><span>${esc(t)}</span></label></li>`).join("");
+    $("#checklist").addEventListener("change", () => store.set("wotr-setup-check", $$("#checklist input").map((x, i) => x.checked ? i : -1).filter((i) => i >= 0)));
+  }
+
+  /* ================================================================ political track */
+  const PT_START = { dwarves: [3, false], north: [3, false], rohan: [3, false], elves: [3, true], gondor: [2, false], southrons: [2, true], isengard: [1, true], sauron: [1, true] };
+  let PT = {}, ptSel = "gondor", hist = [];
+  const flags = { threats: false, worm: false };
+  const stepTxt = (d) => d === 0 ? "At War" : `${d} step${d > 1 ? "s" : ""} from war`;
+  const ptReset = () => { PT = Object.fromEntries(Object.entries(PT_START).map(([k, [d, a]]) => [k, { d, a }])); };
+  const snap = () => hist.push(JSON.stringify({ PT, flags }));
+  function log(msg, cls = "") {
+    $("#ptlog").insertAdjacentHTML("afterbegin", `<li class="${cls}">${msg}</li>`);
+    const last = $("#ptlast"); last.innerHTML = msg; last.className = "ptlast" + (cls === "blocked" ? " blocked" : "");
+  }
+  const isFP = (n) => NATIONS[n].side === "fp";
+  function activate(n, src) {
+    const N = NATIONS[n].name;
+    if (!isFP(n)) { log(`${N}: Shadow nations are always active.`); return true; }
+    if (PT[n].a) { log(`${N} is already active.`); return true; }
+    if (n === "rohan" && flags.worm && !["companion", "fellowship", "attacked", "captured"].includes(src)) { log("Wormtongue is in play: Rohan can't be activated this way.", "blocked"); return false; }
+    PT[n].a = true; log(`<b>${N}</b> is now active.`, "good");
+    if (n === "rohan" && flags.worm) { flags.worm = false; $("#c-worm").checked = false; log("Wormtongue is discarded: Rohan was activated."); }
+    return true;
+  }
+  function advance(n, src, steps = 1) {
+    const s = PT[n], N = NATIONS[n].name;
+    if (s.d === 0) { log(`${N} is already At War.`, "blocked"); return false; }
+    if (src === "muster" && flags.threats && isFP(n) && !s.a) { log(`Threats and Promises: no Muster die on passive ${N}.`, "blocked"); return false; }
+    for (let k = 0; k < steps && s.d > 0; k++) {
+      if (s.d === 1 && !s.a) { log(`<b>${N}</b> is passive, so it stops at the lock. Activate it first.`, "blocked"); return k > 0; }
+      s.d--;
+    }
+    log(`<b>${N}</b> moves to ${stepTxt(s.d)}.`, "good");
+    if (flags.threats && isFP(n) && ["attacked", "captured", "ability"].includes(src)) { flags.threats = false; $("#c-threats").checked = false; log("Threats and Promises is discarded."); }
+    return true;
+  }
+  const COMP = { dwarves: "Gimli", elves: "Legolas", gondor: "Boromir", north: "Strider" };
+  const ABILITY = { dwarves: "Gimli in unconquered Erebor", elves: "Legolas in an unconquered Elven Stronghold", gondor: "Boromir in an unconquered Gondor City or Stronghold" };
+  const EVENTS = [
+    { name: "Wisdom of Elrond", for: ["dwarves", "elves", "gondor", "north", "rohan"], eff: "Activate, +1", run: (n) => { activate(n, "card"); advance(n, "card"); } },
+    { name: "A Power too Great", for: ["elves"], eff: "+1", run: (n) => advance(n, "card") },
+    { name: "The Power of Tom Bombadil", for: ["north"], eff: "+1", run: (n) => advance(n, "card") },
+    { name: "The Red Arrow", for: ["rohan"], eff: "+1", why: () => PT.gondor.a ? "" : "Needs Gondor active", run: (n) => PT.gondor.a ? advance(n, "card") : log("The Red Arrow needs Gondor to be active.", "blocked") },
+    { name: "Book of Mazarbul", for: ["dwarves"], eff: "To At War", note: "A Companion in Erebor or Ered Luin", run: (n) => { activate(n, "card"); PT[n].d = 0; log("<b>Dwarves</b> go straight to At War.", "good"); } },
+    { name: "Fear! Fire! Foes!", for: ["north"], eff: "To At War", note: "A Companion in The Shire or Bree", run: (n) => { activate(n, "card"); PT[n].d = 0; log("<b>The North</b> goes straight to At War.", "good"); } },
+    { name: "There and Back Again", for: ["dwarves", "elves", "north"], eff: "DW, EL, NO +1", note: "Gimli or Legolas in Dale, Erebor or Woodland Realm", run: () => { activate("dwarves", "card"); activate("north", "card"); ["dwarves", "elves", "north"].forEach((x) => advance(x, "card")); } },
+    { name: "Stormcrow (Shadow card)", for: ["dwarves", "elves", "gondor", "north", "rohan"], eff: "−1", note: "The Fellowship or a Companion inside the nation", run: (n) => {
+      const s = PT[n];
+      if (s.d === 0) log(`Stormcrow can't target ${NATIONS[n].name}: it is At War.`, "blocked");
+      else if (s.d === 3) log(`${NATIONS[n].name} is already as far from war as it can be.`, "blocked");
+      else { s.d++; log(`<b>${NATIONS[n].name}</b> moves back to ${stepTxt(s.d)}. Free Peoples also lose 1 of its units.`); }
+    } },
+  ];
+  function tokHtml(n) {
+    const s = PT[n];
+    return `<button class="tok ${s.a ? "" : "passive"}" style="--nc:${nColor(n)}" data-n="${n}" aria-pressed="${n === ptSel}" aria-label="${NATIONS[n].name}, ${s.a ? "active" : "passive"}, ${stepTxt(s.d)}">
+      <span class="disc" style="--nc:${nColor(n)}"><img src="${counterImg(n, s.a)}" alt="" draggable="false"></span><span class="name" style="color:${inkOn(n)}">${esc(NATIONS[n].short)}</span><span class="st ${s.a ? "on" : "off"}">${s.a ? "Active" : "Passive"}</span></button>`;
+  }
+  function drawTrack() {
+    const col = (side, d) => `<div class="ptcol" data-d="${d}" data-side="${side}">${Object.keys(NATIONS).filter((n) => NATIONS[n].side === side && PT[n].d === d).map(tokHtml).join("")}</div>`;
+    const head = `<div></div><div class="pthead"><b>3 steps</b><span>from war</span></div><div class="pthead"><b>2 steps</b><span>from war</span></div><div class="pthead"><b>1 step</b><span>from war</span></div><div></div><div class="pthead war"><b>At War</b><span>fully mobilised</span></div>`;
+    const lane = (side) => `<div class="lane-lab ${side}">${side === "fp" ? "Free<br>Peoples" : "Shadow"}</div>${[3, 2, 1].map((d) => col(side, d)).join("")}<div class="gate" title="${side === "fp" ? "Passive nations stop here" : ""}">${side === "fp" ? svg(IC.gate) : ""}</div>${col(side, 0)}`;
+    $("#ptrack").innerHTML = `<div class="ptgrid">${head}${lane("fp")}${lane("sh")}</div>
+      <div class="ptlegend"><div></div><div style="grid-column:span 3">Not At War: armies can't enter other nations or attack, and Muster dice can't recruit them.</div><div></div><div>Passive nations stop at the lock until activated.</div></div>`;
+  }
+  function drawBar() {
+    const n = ptSel, s = PT[n], N = NATIONS[n], war = s.d === 0, fp = isFP(n);
+    const lockBlocked = s.d === 1 && !s.a;
+    $("#ptbar").style.setProperty("--nc", nColor(n));
+    $("#ptbar").innerHTML = `<div class="who"><span class="disc" style="--nc:${nColor(n)}"><img src="${counterImg(n, s.a)}" alt=""></span>
+        <div><span class="kicker">${fp ? "Free Peoples" : "Shadow"}</span><h3>${esc(N.name)}</h3><div class="state">${s.a ? "Active" : "Passive"} · ${stepTxt(s.d)}</div></div></div>
+      <ul class="rules"><li class="${war ? "yes" : ""}">Enter other nations</li><li class="${war ? "yes" : ""}">Attack</li><li class="${war ? "yes" : ""}">Recruit with Muster dice</li></ul>
+      <div class="ptbtns">
+        <button class="btn" data-p="back" ${s.d === 3 ? "disabled" : ""}>◀ Away from war</button>
+        ${fp && !s.a ? `<button class="btn wake" data-p="wake">Activate</button>` : ""}
+        <button class="btn go" data-p="fwd" ${war ? "disabled" : ""} title="${lockBlocked ? "Passive: activate it first" : ""}">Toward war ▶</button>
+      </div>`;
+  }
+  function actBtn(key, label, eff, why = "", disabled = false) {
+    return `<button class="act" data-a="${key}" ${disabled ? "disabled" : ""}><b>${label}</b><span class="eff">${eff}</span>${why ? `<span class="why">${why}</span>` : ""}</button>`;
+  }
+  function drawActions() {
+    const n = ptSel, s = PT[n], fp = isFP(n), N = NATIONS[n].name;
+    const musterBlocked = s.d === 0 ? "Already At War" : (!s.a && s.d === 1) ? "Passive: stops at the lock" : (flags.threats && fp && !s.a) ? "Threats and Promises is in play" : "";
+    let h = `<div class="actgroup"><h4>In play · ${esc(N)}</h4>`;
+    if (fp) h += actBtn("enter", "An enemy Army enters one of its regions", "Activate", n === "rohan" && flags.worm ? "Blocked while Wormtongue is in play" : "");
+    h += actBtn("attacked", "One of its Armies is attacked", fp ? "Activate, +1" : "+1");
+    h += actBtn("captured", "One of its Settlements is captured", fp ? "Activate, +1" : "+1");
+    if (fp) {
+      h += actBtn("fellowship", "The Fellowship is declared in its City or Stronghold", "Activate");
+      h += actBtn("companion", `${COMP[n] ? COMP[n] + ", or " : ""}Gandalf, Aragorn, Merry or Pippin ends a move in its City or Stronghold`, "Activate");
+    }
+    h += actBtn("muster", "Use a Muster die", "+1", musterBlocked, !!musterBlocked);
+    if (ABILITY[n]) h += actBtn("ability", `${COMP[n]}'s ability: ${ABILITY[n]}`, "+1", "Uses any Action die");
+    h += `</div>`;
+    const evs = EVENTS.filter((e) => e.for.includes(n));
+    if (evs.length) h += `<div class="actgroup"><h4>Event cards</h4>${evs.map((e) => actBtn("ev" + EVENTS.indexOf(e), esc(e.name), e.eff, (e.why && e.why()) || e.note || "")).join("")}</div>`;
+    $("#ptactions").innerHTML = h;
+  }
+  function drawPT() { drawTrack(); drawBar(); drawActions(); $("#pt-undo").disabled = !hist.length; }
+  function ptAction(a) {
+    const n = ptSel; snap();
+    if (a === "enter") activate(n, "enter");
+    else if (a === "attacked") { activate(n, "attacked"); advance(n, "attacked"); }
+    else if (a === "captured") { activate(n, "captured"); advance(n, "captured"); }
+    else if (a === "fellowship") activate(n, "fellowship");
+    else if (a === "companion") activate(n, "companion");
+    else if (a === "muster") advance(n, "muster");
+    else if (a === "ability") advance(n, "ability");
+    else if (a.startsWith("ev")) { const e = EVENTS[+a.slice(2)]; log(`Played <b>${esc(e.name)}</b>.`); e.run(n); }
+    drawPT();
+  }
+  function manualMove(n, d, tokEl) {
+    const s = PT[n], N = NATIONS[n].name;
+    if (s.d === d) { drawPT(); return; }
+    if (d === 0 && isFP(n) && !s.a) { log(`<b>${N}</b> is passive and can't enter At War. Activate it first.`, "blocked"); tokEl?.classList.add("shake"); setTimeout(() => tokEl?.classList.remove("shake"), 450); return; }
+    snap(); s.d = d; log(`<b>${N}</b> moved to ${stepTxt(d)}.`, "good"); drawPT();
+  }
+  function initPT() {
+    ptReset(); drawPT();
+    log("Starting positions from setup. Select a nation, then use the buttons, or drag it.");
+    $("#ptbar").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-p]"); if (!b || b.disabled) return;
+      const n = ptSel, s = PT[n];
+      if (b.dataset.p === "fwd") { if (s.d === 1 && !s.a) { log(`<b>${NATIONS[n].name}</b> is passive, so it stops at the lock. Activate it first.`, "blocked"); $(`.tok[data-n="${n}"]`)?.classList.add("shake"); return; } snap(); advance(n, "manual"); drawPT(); }
+      if (b.dataset.p === "back") { snap(); s.d = Math.min(3, s.d + 1); log(`<b>${NATIONS[n].name}</b> moved back to ${stepTxt(s.d)}.`); drawPT(); }
+      if (b.dataset.p === "wake") { snap(); activate(n, "manual"); drawPT(); }
+    });
+    $("#ptactions").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) ptAction(b.dataset.a); });
+    $("#pt-undo").addEventListener("click", () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); PT = o.PT; Object.assign(flags, o.flags); $("#c-threats").checked = flags.threats; $("#c-worm").checked = flags.worm; log("Undone."); drawPT(); });
+    $("#pt-reset").addEventListener("click", () => { snap(); ptReset(); log("Back to the starting positions."); drawPT(); });
+    $("#c-threats").addEventListener("change", (e) => { flags.threats = e.target.checked; log(`Threats and Promises ${flags.threats ? "is in play" : "removed"}.`); drawActions(); });
+    $("#c-worm").addEventListener("change", (e) => { flags.worm = e.target.checked; log(`Wormtongue ${flags.worm ? "is in play" : "removed"}.`); drawActions(); });
+    let drag = null;
+    const track = $("#ptrack");
+    track.addEventListener("pointerdown", (e) => { const t = e.target.closest(".tok"); if (!t) return; drag = { n: t.dataset.n, el: t, x: e.clientX, y: e.clientY, ghost: null }; t.setPointerCapture(e.pointerId); });
+    track.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) { drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add("ghost"); document.body.appendChild(drag.ghost); drag.el.style.opacity = ".3"; }
+      if (drag.ghost) {
+        drag.ghost.style.left = e.clientX + "px"; drag.ghost.style.top = e.clientY + "px";
+        const col = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ptcol");
+        $$(".ptcol", track).forEach((c) => c.classList.remove("drop-ok", "drop-bad"));
+        if (col && col.dataset.side === NATIONS[drag.n].side) col.classList.add(+col.dataset.d === 0 && isFP(drag.n) && !PT[drag.n].a ? "drop-bad" : "drop-ok");
+      }
+    });
+    const end = (e) => {
+      if (!drag) return;
+      const d0 = drag; drag = null;
+      $$(".ptcol", track).forEach((c) => c.classList.remove("drop-ok", "drop-bad"));
+      ptSel = d0.n;
+      if (!d0.ghost) { drawPT(); return; }
+      d0.ghost.remove(); d0.el.style.opacity = "";
+      const col = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ptcol");
+      if (col && col.dataset.side === NATIONS[d0.n].side) manualMove(d0.n, +col.dataset.d, d0.el); else drawPT();
+    };
+    track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+    track.addEventListener("keydown", (e) => {
+      const t = e.target.closest(".tok"); if (!t) return;
+      const n = t.dataset.n;
+      if (e.key === "ArrowRight") { e.preventDefault(); ptSel = n; manualMove(n, Math.max(0, PT[n].d - 1), t); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); ptSel = n; manualMove(n, Math.min(3, PT[n].d + 1), t); }
+      setTimeout(() => $(`.tok[data-n="${n}"]`)?.focus(), 0);
+    });
+  }
+
+  /* ================================================================ nations */
+  function initNations() {
+    $("#natlist").innerHTML = Object.entries(NATIONS).map(([n, N]) => `<div class="panel nat"><div class="big" style="background:${nColor(n)}"><img src="${counterImg(n)}" alt="${esc(N.name)} political counter"></div>
+      <div><span class="code">${N.code} · ${N.side === "fp" ? "Free Peoples" : "Shadow"}</span><h3><span class="ic" style="background:${nColor(n)};color:${inkOn(n)}">${svg(NI[n])}</span>${esc(N.name)}</h3><p>${FINAL ? `Political counter, and icon: ${N.icon}.` : `Real counter in a ${N.hue} ring, so the colour stays even when the nation is passive. Small icon: ${N.icon}.`}</p></div></div>`).join("");
+    $("#sw-orig").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${ORIG[n]}" title="${NATIONS[n].name} (printed)"></div>`).join("");
+    $("#sw-new").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${nColor(n)};color:${inkOn(n)}" title="${NATIONS[n].name}">${svg(NI[n])}</div>`).join("");
+    $("#cvdseg").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cvd]"); if (!b) return;
+      $$("#cvdseg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      $("#cvd").className = "panel cvd" + (b.dataset.cvd === "none" ? "" : " cvd-on-" + b.dataset.cvd);
+    });
+    const G = [[die("fp", "event"), "Event die", "Plays any Event card"], [die("fp", "character"), "Character die", "Plays Character events"], [die("fp", "army"), "Army die", "Plays Army events"],
+      [die("fp", "muster"), "Muster die", "Plays Muster events"], [die("fp", "special"), "Will of the West", "Free Peoples special"], [die("sh", "special"), "Eye", "Shadow special: the Hunt"],
+      [svg(IC.ring), "Fellowship", "Highlighted on cards"], [svg(IC.nazgul), "Nazgûl", "Highlighted on cards"], [svg(IC.person), "Character", "Companion or Minion named"],
+      [svg(IC.die), "Die result", "5+ means 5 or 6"], [svg(IC.corr), "Corruption", "In red on cards"], [svg(IC.gate), "Passive lock", "Political Track"],
+      [svg(IC.regular), "Regular", "Army unit"], [svg(IC.elite), "Elite", "Army unit"], [svg(IC.leader), "Leader", "Free Peoples"], [svg(IC.pin), "Place", "In its nation's colour"]];
+    $("#icongrid").innerHTML = G.map(([i, a, b]) => `<div class="panel">${i}<div><b>${a}</b>${b}</div></div>`).join("");
+  }
+
+  /* ================================================================ tabs */
+  const TABS = FINAL ? ["cards", "map", "setup", "politics", "nations"] : ["cards", "map", "setup", "politics", "nations", "notes"];
+  let activeTab = null;
+  function showTab() {
+    const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";
+    if (t === activeTab) return;
+    activeTab = t;
+    for (const x of TABS) { $("#tab-" + x).hidden = x !== t; $(`.tabs [data-tab="${x}"]`).setAttribute("aria-selected", String(x === t)); }
+    window.scrollTo(0, 0);
+    if (t === "cards") queueFit($$(".gitem .cardbox", $("#gallery")));
+    if (t === "setup") requestAnimationFrame(drawSetup);
+  }
+
+  /* ================================================================ boot */
+  async function boot() {
+    const [cards, regions, wording, dice] = await Promise.all(["data/cards.json", "data/regions.json", "data/wording.json", "data/dice_icons.json"].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
+    CARDS = cards; REG = regions.regions; WORD = wording; NATDATA = regions.nations; DICE = dice;
+    for (const r of REG) { REGBY[fold(r.name)] = r; REGID[r.id] = r; }
+    buildTokenizer();
+    for (const c of CARDS) { const f = new Set(); [...c.lines, ...(c.combat?.lines || [])].forEach(([, t]) => tokenize(t, f)); c._places = f; }
+    initMap(); initSetup(); initPT(); initNations();
+    window.addEventListener("hashchange", showTab);
+    showTab();
+    initGallery();
+    document.fonts?.ready.then(() => queueFit($$(".gitem .cardbox", $("#gallery"))));
+    document.addEventListener("click", (e) => {
+      const r = e.target.closest("[data-r]"); if (r) showRegion(r.dataset.r, true);
+      const c = e.target.closest("[data-c]"); if (c) { location.hash = "cards"; openZoom(c.dataset.c); }
+    });
+  }
+  boot().catch((err) => {
+    document.querySelector("main").insertAdjacentHTML("afterbegin", `<div class="wrap" style="padding-top:20px"><div class="panel pad" style="border-color:var(--bad)">The card and map data didn't load (${esc(err.message)}). Reload the page; if it keeps happening, the data files are missing from the published artifact.</div></div>`);
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>

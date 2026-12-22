@@ -49,12 +49,21 @@ def main():
     html = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>\n{css}</style>")
     html = html.replace('<script src="app.js"></script>', f"<script>\n{js}</script>")
     assert "styles.css" not in html and 'src="app.js"' not in html, "inlining failed"
-    fill(ROOT / "dist", html)
-    page = full_document(html)
-    assert re.match(r"<!doctype html>", page) and page.count("<body>") == 1
-    fill(ROOT / "pages", page)
+    # one page, two builds: index.html is the finished kit, study.html the before/after design study
+    mode = '<meta name="wotr-mode" content="final">'
+    assert mode in html, "mode meta missing from site/index.html"
+    final, study = html, html.replace(mode, '<meta name="wotr-mode" content="study">')
+    study = study.replace("<title>War of the Ring Clarity Kit</title>", "<title>War of the Ring Clarity Kit: Design Study</title>")
+    study_doc = full_document(study)
+    assert re.match(r"<!doctype html>", study_doc) and study_doc.count("<body>") == 1
+    # dist/: index.html stays a fragment for the artifact host; extra pages there must be full documents
+    fill(ROOT / "dist", final)
+    (ROOT / "dist" / "study.html").write_text(study_doc, encoding="utf-8")
+    # pages/: GitHub Pages serves files as-is, so both are full documents
+    fill(ROOT / "pages", full_document(final))
+    (ROOT / "pages" / "study.html").write_text(study_doc, encoding="utf-8")
     (ROOT / "pages" / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"dist/index.html {len(html) // 1024} KB · pages/index.html {len(page) // 1024} KB")
+    print(f"index.html {len(final) // 1024} KB (finished kit) · study.html {len(study_doc) // 1024} KB (design study)")
 
 
 if __name__ == "__main__":

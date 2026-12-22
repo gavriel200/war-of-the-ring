@@ -10,6 +10,9 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // two builds of one page: the finished kit (default) and the design study (study.html)
+  const FINAL = (document.querySelector('meta[name="wotr-mode"]')?.content || "final") === "final";
+  if (FINAL) document.documentElement.classList.add("final");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -28,7 +31,7 @@
     north: '<path d="M12 1.5l2.3 8.2 8.2 2.3-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3z"/>',
     rohan: '<path d="M7.5 22l1.7-7.2c-1.7-2.2-1.6-5.3.6-7.8L12.4 2l1.1 3c3.2 1.1 5.7 3.9 6.1 7.4l-2.4 1.1-2.4-2.1-1.9 1.6L12.6 22z"/>',
     isengard: '<path d="M7.5 22v-8.6L5.4 10.7l1.3-1.1 2.3 2V4.6a1.1 1.1 0 012.2 0V10h.6V3.1a1.1 1.1 0 012.2 0V10h.6V4.1a1.1 1.1 0 012.2 0V10.4h.6V6.3a1.1 1.1 0 012.2 0V15c0 4.2-2.4 7-6 7z"/>',
-    sauron: '<path d="M1.5 12C4.6 6.8 8.3 5 12 5s7.4 1.8 10.5 7c-3.1 5.2-6.8 7-10.5 7S4.6 17.2 1.5 12z"/><ellipse cx="12" cy="12" rx="1.7" ry="5.6" fill="#1a0d0a"/>',
+    sauron: '<path fill-rule="evenodd" d="M1 12C4.3 6.4 8.1 4.4 12 4.4S19.7 6.4 23 12c-3.3 5.6-7.1 7.6-11 7.6S4.3 17.6 1 12zm2.9 0c2.6 3.9 5.3 5.4 8.1 5.4s5.5-1.5 8.1-5.4C17.5 8.1 14.8 6.6 12 6.6S6.5 8.1 3.9 12z"/><path d="M12 6.9c1.3 1.5 1.9 3.2 1.9 5.1s-.6 3.6-1.9 5.1c-1.3-1.5-1.9-3.2-1.9-5.1s.6-3.6 1.9-5.1z"/>',
     southrons: '<path d="M6.2 21.5c-2.4-3.3-.2-6.6 4-7.5 3.9-.9 5.9-2.6 5-5.6-.8-2.6-4-2.6-5-.8l-2.1-1c2-4.2 8.4-4 9.4.9 1.1 5.3-2.4 8.4-6.6 9.4-3.2.8-4.6 2.6-2.9 4.6z"/><circle cx="10.3" cy="7.3" r="1.1"/>',
   };
   const IC = {
@@ -68,8 +71,8 @@
   /* ================================================================ state */
   let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
   const gal = { show: "new", q: "", filt: new Set(), list: [] };
-  const zm = { id: null, mode: "side", wording: "plain", actual: false };
-  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, store.get("wotr-cardstyle", {}));
+  const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, FINAL ? {} : store.get("wotr-cardstyle", {})); // the finished kit always uses the chosen defaults
   if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
   const DESIGNS = [["faithful", "Faithful+"], ["parch", "Parchment"], ["banner", "Banner"], ["clean", "Clean"]];
   const STYLE_OPTS = [
@@ -197,7 +200,7 @@
   function tileHtml(t) {
     if (t.side === "fp" && t.val === "0") return `<div class="htile"><img src="img/tile/fellowship-special.png" alt="Special Hunt tile: 0"></div>`;
     const face = t.val === "die" ? `<span class="big">${svg(IC.die)}</span>` : t.val === "eye" ? `<span class="big">${die("sh", "special")}</span>` : `<b>${esc(t.val.replace("-", "−"))}</b>`;
-    return `<div class="htile ${t.side === "sh" ? "sh" : ""}" role="img" aria-label="Special Hunt tile: ${esc([t.val, ...t.icons].join(", "))}">${face}${t.icons.length ? `<span class="ic">${t.icons.map((i) => `<i title="${i}">${svg(IC[i])}</i>`).join("")}</span>` : ""}</div>`;
+    return `<div class="htile ${t.side === "sh" ? "sh" : ""} ${t.icons.length ? "has-ic" : ""}" role="img" aria-label="Special Hunt tile: ${esc([t.val, ...t.icons].join(", "))}">${face}${t.icons.length ? `<span class="ic">${t.icons.map((i) => `<i title="${i}">${svg(IC[i])}</i>`).join("")}</span>` : ""}</div>`;
   }
   const tileCaption = (t) => [t.val === "die" ? "Damage: roll a die" : t.val === "eye" ? "Damage: the Eye" : `Damage ${t.val.replace("-", "−")}`, ...t.icons.map(cap)].join(" · ");
 
@@ -407,7 +410,7 @@
       else if (e.key === "ArrowLeft") stepZoom(-1);
       else if (e.key === "ArrowRight") stepZoom(1);
     });
-    if (window.matchMedia("(max-width: 640px)").matches) { zm.mode = "swipe"; $("#m-side").setAttribute("aria-pressed", "false"); $("#m-swipe").setAttribute("aria-pressed", "true"); }
+    if (!FINAL && window.matchMedia("(max-width: 640px)").matches) { zm.mode = "swipe"; $("#m-side").setAttribute("aria-pressed", "false"); $("#m-swipe").setAttribute("aria-pressed", "true"); }
     renderGallery();
   }
   let zoomReturn = null;
@@ -430,7 +433,7 @@
     pair.classList.toggle("all", zm.mode === "all");
     $(".zoom-body").classList.toggle("wide", zm.mode === "all");
     if (zm.mode === "side") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure><figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox">${nw.html}</div></figure>`;
-    else if (zm.mode === "new") pair.innerHTML = `<figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
+    else if (zm.mode === "new") pair.innerHTML = `<figure>${FINAL ? "" : `<figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption>`}<div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
     else if (zm.mode === "all") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure>` +
       DESIGNS.map(([k, l]) => `<figure><figcaption>${l}${k === CS.design ? " · in use" : ""}</figcaption><div class="cardbox">${renderNew(c, plain, k).html}</div>${k === CS.design ? `<span class="note">In use</span>` : `<button class="btn" data-use="${k}">Use ${l}</button>`}</figure>`).join("");
     else pair.innerHTML = `<figure><figcaption>◀ Printed · Redesign ▶</figcaption><div class="swipe" style="--cut:50%"><div class="cardbox">${renderOrig(c)}</div><div class="cardbox after-layer">${nw.html}</div><div class="handle"></div></div>
@@ -675,7 +678,7 @@
       const photos = figPhotos(r.setup, n);
       body = `${head}${nav}
         <div class="site" title="${esc(r.name)}">${esc(r.name)}</div>
-        <div class="sitemeta">${nChip(n)}<span class="tag">Grid ${r.grid}</span><span class="tag">Rulebook ${side === "fp" ? "blue" : "red"} ${rulebookNo(side, ord[i])}</span></div>
+        <div class="sitemeta">${nChip(n)}<span class="tag">Grid ${r.grid}</span><span class="tag study-only">Rulebook ${side === "fp" ? "blue" : "red"} ${rulebookNo(side, ord[i])}</span></div>
         <div class="figs ${photos.length > 5 ? "many" : ""}"><div class="ground"></div><div class="row">${photos.join("")}</div><span class="lbl">The miniatures to place</span></div>
         <div class="units">${Object.entries(r.setup).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`;
     }
@@ -707,7 +710,7 @@
   }
   function drawOrderList() {
     const ord = order(), i = st.i[st.side], P = st.side === "fp" ? "F" : "S";
-    $("#order-note").innerHTML = (st.mode === "map"
+    $("#order-note").innerHTML = FINAL ? `${st.mode === "map" ? "Sweeps the board so your hand never doubles back." : "One nation at a time, read across the board."} Drag a site, or use the arrows, to change the order. It is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}` : (st.mode === "map"
       ? "Map order sweeps the board so your hand never doubles back. It is a first proposal and will need a few changes after real games."
       : "By nation: one nation at a time, and inside each nation the board is read like a page, top-left to top-right, then down. The rulebook's numbers are shown on each step for cross-checking.")
       + ` Drag a site, or use the arrows, to change the order. Your order is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}`;
@@ -916,7 +919,7 @@
   /* ================================================================ nations */
   function initNations() {
     $("#natlist").innerHTML = Object.entries(NATIONS).map(([n, N]) => `<div class="panel nat"><div class="big" style="background:${nColor(n)}"><img src="${counterImg(n)}" alt="${esc(N.name)} political counter"></div>
-      <div><span class="code">${N.code} · ${N.side === "fp" ? "Free Peoples" : "Shadow"}</span><h3><span class="ic" style="background:${nColor(n)};color:${inkOn(n)}">${svg(NI[n])}</span>${esc(N.name)}</h3><p>Real counter in a ${N.hue} ring, so the colour stays even when the nation is passive. Small icon: ${N.icon}.</p></div></div>`).join("");
+      <div><span class="code">${N.code} · ${N.side === "fp" ? "Free Peoples" : "Shadow"}</span><h3><span class="ic" style="background:${nColor(n)};color:${inkOn(n)}">${svg(NI[n])}</span>${esc(N.name)}</h3><p>${FINAL ? `Political counter, and icon: ${N.icon}.` : `Real counter in a ${N.hue} ring, so the colour stays even when the nation is passive. Small icon: ${N.icon}.`}</p></div></div>`).join("");
     $("#sw-orig").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${ORIG[n]}" title="${NATIONS[n].name} (printed)"></div>`).join("");
     $("#sw-new").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${nColor(n)};color:${inkOn(n)}" title="${NATIONS[n].name}">${svg(NI[n])}</div>`).join("");
     $("#cvdseg").addEventListener("click", (e) => {
@@ -933,7 +936,7 @@
   }
 
   /* ================================================================ tabs */
-  const TABS = ["cards", "map", "setup", "politics", "nations", "notes"];
+  const TABS = FINAL ? ["cards", "map", "setup", "politics", "nations"] : ["cards", "map", "setup", "politics", "nations", "notes"];
   let activeTab = null;
   function showTab() {
     const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";

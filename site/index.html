@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="wotr-mode" content="final">
 <title>War of the Ring Clarity Kit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +28,7 @@
       <a role="tab" href="#setup" data-tab="setup">Setup</a>
       <a role="tab" href="#politics" data-tab="politics">Politics</a>
       <a role="tab" href="#nations" data-tab="nations">Nations</a>
-      <a role="tab" href="#notes" data-tab="notes">Notes</a>
+      <a role="tab" href="#notes" data-tab="notes" class="study-only">Notes</a>
     </nav>
   </div>
 </header>
@@ -39,9 +40,9 @@
       <div class="phead">
         <div>
           <h2>The cards</h2>
-          <p class="lede">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</p>
+          <p class="lede"><span class="final-only">All 110 cards at the printed 67 × 120 mm size. Select a card to read it up close; use ← and → to page through.</span><span class="study-only">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</span></p>
         </div>
-        <div class="ctl-row">
+        <div class="ctl-row study-only">
           <div class="seg" role="group" aria-label="Gallery shows">
             <button id="g-new" aria-pressed="true">Redesign</button>
             <button id="g-old" aria-pressed="false">Printed</button>
@@ -49,7 +50,7 @@
           <label class="rng">Size <input type="range" id="gsize" min="150" max="280" value="190" aria-label="Card size in gallery"></label>
         </div>
       </div>
-      <details class="panel stylebox" id="stylebox" open>
+      <details class="panel stylebox study-only" id="stylebox" open>
         <summary><span>Card style</span><span class="note" id="stylesum"></span></summary>
         <div class="styleopts" id="styleopts"></div>
       </details>
@@ -74,8 +75,8 @@
       <div class="finder">
         <div class="stack">
           <div class="ctl-row">
-            <label class="rng">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
-            <label class="chk"><input type="checkbox" id="lab-all" checked> Labels</label>
+            <label class="rng study-only">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
+            <label class="chk study-only"><input type="checkbox" id="lab-all" checked> Labels</label>
             <label class="chk"><input type="checkbox" id="lab-tint"> Nation colours</label>
             <span class="zoomctl" role="group" aria-label="Zoom"><button class="btn" id="map-out" aria-label="Zoom out">−</button><button class="btn" id="map-in" aria-label="Zoom in">+</button></span>
             <button class="btn" id="map-reset">Whole board</button>
@@ -144,7 +145,7 @@
           </div>
         </div>
       </div>
-      <details class="panel pad before-block">
+      <details class="panel pad before-block study-only">
         <summary>Compare with the rulebook's setup diagram</summary>
         <img src="img/before_setup.jpg" alt="The rulebook's Army Setup spread: blue numbers 1–19 and red numbers 1–16 scattered across the map, with unit lists in columns at both page edges" loading="lazy">
       </details>
@@ -184,7 +185,7 @@
           </div>
         </div>
       </details>
-      <details class="panel pad before-block">
+      <details class="panel pad before-block study-only">
         <summary>Compare with the printed track</summary>
         <img src="img/before_political.jpg" alt="The printed Political Track: four stacked parchment boxes with small round nation counters" style="max-width:140px">
       </details>
@@ -201,7 +202,7 @@
         </div>
       </div>
       <div class="nations" id="natlist"></div>
-      <div class="panel cvd" id="cvd">
+      <div class="panel cvd study-only" id="cvd">
         <div class="ctl-row">
           <span class="kicker">See as</span>
           <div class="seg" role="group" aria-label="Colour vision simulation" id="cvdseg">
@@ -261,6 +262,8 @@
   </section>
 </main>
 
+<footer class="foot"><div class="wrap"><span>Fan usability redesign of War of the Ring, Second Edition. Not affiliated with Ares Games, Sophisticated Games or Middle-earth Enterprises.</span> <a class="final-only" href="study.html">Design study: before and after, and why each change was made</a><a class="study-only" href="index.html">Back to the finished kit</a></div></footer>
+
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title" hidden>
   <div class="zoom-in">
     <header class="zoom-head">
@@ -269,7 +272,7 @@
       <button class="iconbtn" id="z-next" aria-label="Next card">›</button>
       <button class="iconbtn close" id="z-close" aria-label="Close">×</button>
     </header>
-    <div class="ctl-row zoom-ctl">
+    <div class="ctl-row zoom-ctl study-only">
       <div class="seg" role="group" aria-label="Compare mode">
         <button id="m-side" aria-pressed="true">Side by side</button>
         <button id="m-swipe" aria-pressed="false">Swipe</button>
@@ -284,7 +287,7 @@
     </div>
     <div class="zoom-body">
       <div id="pair" class="pair"></div>
-      <div class="notes" id="notes"></div>
+      <div class="notes study-only" id="notes"></div>
     </div>
   </div>
 </div>

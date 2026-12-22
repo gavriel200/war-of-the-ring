@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="wotr-mode" content="final">
 <title>War of the Ring Clarity Kit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +49,11 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* two builds of one page: the finished kit (html.final) and the design study (study.html) */
+.final .study-only, :root:not(.final) .final-only { display: none !important; }
+.foot { padding-block: 30px 50px; color: var(--ink-3); font-size: .88rem; border-top: 1px solid var(--line); }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.foot a { color: var(--gold); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--f-ui); }
 img { max-width: 100%; }
@@ -138,6 +144,7 @@ button, input, select { font: inherit; color: inherit; }
 .zoom-ctl { justify-content: center; }
 .zoom-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
 .zoom-body.wide { grid-template-columns: minmax(0, 1fr); }
+.final .zoom-body { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 900px) { .zoom-body { grid-template-columns: minmax(0, 1fr); } }
 .pair { display: flex; gap: clamp(12px, 2.5vw, 28px); justify-content: center; align-items: flex-start; flex-wrap: wrap; padding: 18px 8px; background: var(--paper-2); border-radius: var(--r); }
 .pair figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
@@ -219,7 +226,8 @@ ol.steps.one li::before { display: none; }
 .htile { width: 19cqw; aspect-ratio: 1; border-radius: 2cqw; position: relative; display: grid; place-items: center; box-shadow: 0 .5cqw 1.2cqw rgb(0 0 0 / .35), inset 0 0 0 .5cqw rgb(255 255 255 / .25); background: var(--grain), radial-gradient(circle at 40% 35%, #a5c3d0, #7ea7bb 70%, #658fa3); }
 .htile.sh { background: var(--grain), radial-gradient(circle at 40% 35%, #c37061, #a0524b 70%, #823a34); }
 .htile img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
-.htile b { font: 700 9cqw/1 var(--f-display); color: #f3cc3a; text-shadow: 0 .3cqw 0 #6a4a00, 0 0 .8cqw rgb(0 0 0 / .45); margin-top: -1.5cqw; }
+.htile b { font: 700 9.5cqw/1 var(--f-display); color: #f3cc3a; text-shadow: 0 .3cqw 0 #6a4a00, 0 0 .8cqw rgb(0 0 0 / .45); display: block; text-align: center; transform: translateY(.06em); }
+.htile.has-ic b, .htile.has-ic .big { transform: translateY(-1.6cqw); }
 .htile .ic { position: absolute; bottom: 1.2cqw; left: 0; right: 0; display: flex; gap: .8cqw; justify-content: center; }
 .htile .ic i { width: 4.4cqw; height: 4.4cqw; border-radius: .8cqw; background: #f1e4c6; color: #6b1d10; display: grid; place-items: center; font-style: normal; }
 .htile .ic svg { width: 80%; height: 80%; }
@@ -579,7 +587,7 @@ a.fixlink:hover { text-decoration: underline; }
       <a role="tab" href="#setup" data-tab="setup">Setup</a>
       <a role="tab" href="#politics" data-tab="politics">Politics</a>
       <a role="tab" href="#nations" data-tab="nations">Nations</a>
-      <a role="tab" href="#notes" data-tab="notes">Notes</a>
+      <a role="tab" href="#notes" data-tab="notes" class="study-only">Notes</a>
     </nav>
   </div>
 </header>
@@ -591,9 +599,9 @@ a.fixlink:hover { text-decoration: underline; }
       <div class="phead">
         <div>
           <h2>The cards</h2>
-          <p class="lede">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</p>
+          <p class="lede"><span class="final-only">All 110 cards at the printed 67 × 120 mm size. Select a card to read it up close; use ← and → to page through.</span><span class="study-only">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</span></p>
         </div>
-        <div class="ctl-row">
+        <div class="ctl-row study-only">
           <div class="seg" role="group" aria-label="Gallery shows">
             <button id="g-new" aria-pressed="true">Redesign</button>
             <button id="g-old" aria-pressed="false">Printed</button>
@@ -601,7 +609,7 @@ a.fixlink:hover { text-decoration: underline; }
           <label class="rng">Size <input type="range" id="gsize" min="150" max="280" value="190" aria-label="Card size in gallery"></label>
         </div>
       </div>
-      <details class="panel stylebox" id="stylebox" open>
+      <details class="panel stylebox study-only" id="stylebox" open>
         <summary><span>Card style</span><span class="note" id="stylesum"></span></summary>
         <div class="styleopts" id="styleopts"></div>
       </details>
@@ -626,8 +634,8 @@ a.fixlink:hover { text-decoration: underline; }
       <div class="finder">
         <div class="stack">
           <div class="ctl-row">
-            <label class="rng">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
-            <label class="chk"><input type="checkbox" id="lab-all" checked> Labels</label>
+            <label class="rng study-only">Printed <input type="range" id="mapcut" min="0" max="100" value="100" aria-label="Reveal the printed board from the left"> Enhanced</label>
+            <label class="chk study-only"><input type="checkbox" id="lab-all" checked> Labels</label>
             <label class="chk"><input type="checkbox" id="lab-tint"> Nation colours</label>
             <span class="zoomctl" role="group" aria-label="Zoom"><button class="btn" id="map-out" aria-label="Zoom out">−</button><button class="btn" id="map-in" aria-label="Zoom in">+</button></span>
             <button class="btn" id="map-reset">Whole board</button>
@@ -696,7 +704,7 @@ a.fixlink:hover { text-decoration: underline; }
           </div>
         </div>
       </div>
-      <details class="panel pad before-block">
+      <details class="panel pad before-block study-only">
         <summary>Compare with the rulebook's setup diagram</summary>
         <img src="img/before_setup.jpg" alt="The rulebook's Army Setup spread: blue numbers 1–19 and red numbers 1–16 scattered across the map, with unit lists in columns at both page edges" loading="lazy">
       </details>
@@ -736,7 +744,7 @@ a.fixlink:hover { text-decoration: underline; }
           </div>
         </div>
       </details>
-      <details class="panel pad before-block">
+      <details class="panel pad before-block study-only">
         <summary>Compare with the printed track</summary>
         <img src="img/before_political.jpg" alt="The printed Political Track: four stacked parchment boxes with small round nation counters" style="max-width:140px">
       </details>
@@ -753,7 +761,7 @@ a.fixlink:hover { text-decoration: underline; }
         </div>
       </div>
       <div class="nations" id="natlist"></div>
-      <div class="panel cvd" id="cvd">
+      <div class="panel cvd study-only" id="cvd">
         <div class="ctl-row">
           <span class="kicker">See as</span>
           <div class="seg" role="group" aria-label="Colour vision simulation" id="cvdseg">
@@ -813,6 +821,8 @@ a.fixlink:hover { text-decoration: underline; }
   </section>
 </main>
 
+<footer class="foot"><div class="wrap"><span>Fan usability redesign of War of the Ring, Second Edition. Not affiliated with Ares Games, Sophisticated Games or Middle-earth Enterprises.</span> <a class="final-only" href="study.html">Design study: before and after, and why each change was made</a><a class="study-only" href="index.html">Back to the finished kit</a></div></footer>
+
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title" hidden>
   <div class="zoom-in">
     <header class="zoom-head">
@@ -821,7 +831,7 @@ a.fixlink:hover { text-decoration: underline; }
       <button class="iconbtn" id="z-next" aria-label="Next card">›</button>
       <button class="iconbtn close" id="z-close" aria-label="Close">×</button>
     </header>
-    <div class="ctl-row zoom-ctl">
+    <div class="ctl-row zoom-ctl study-only">
       <div class="seg" role="group" aria-label="Compare mode">
         <button id="m-side" aria-pressed="true">Side by side</button>
         <button id="m-swipe" aria-pressed="false">Swipe</button>
@@ -836,7 +846,7 @@ a.fixlink:hover { text-decoration: underline; }
     </div>
     <div class="zoom-body">
       <div id="pair" class="pair"></div>
-      <div class="notes" id="notes"></div>
+      <div class="notes study-only" id="notes"></div>
     </div>
   </div>
 </div>
@@ -854,6 +864,9 @@ a.fixlink:hover { text-decoration: underline; }
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // two builds of one page: the finished kit (default) and the design study (study.html)
+  const FINAL = (document.querySelector('meta[name="wotr-mode"]')?.content || "final") === "final";
+  if (FINAL) document.documentElement.classList.add("final");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -872,7 +885,7 @@ a.fixlink:hover { text-decoration: underline; }
     north: '<path d="M12 1.5l2.3 8.2 8.2 2.3-8.2 2.3L12 22.5l-2.3-8.2L1.5 12l8.2-2.3z"/>',
     rohan: '<path d="M7.5 22l1.7-7.2c-1.7-2.2-1.6-5.3.6-7.8L12.4 2l1.1 3c3.2 1.1 5.7 3.9 6.1 7.4l-2.4 1.1-2.4-2.1-1.9 1.6L12.6 22z"/>',
     isengard: '<path d="M7.5 22v-8.6L5.4 10.7l1.3-1.1 2.3 2V4.6a1.1 1.1 0 012.2 0V10h.6V3.1a1.1 1.1 0 012.2 0V10h.6V4.1a1.1 1.1 0 012.2 0V10.4h.6V6.3a1.1 1.1 0 012.2 0V15c0 4.2-2.4 7-6 7z"/>',
-    sauron: '<path d="M1.5 12C4.6 6.8 8.3 5 12 5s7.4 1.8 10.5 7c-3.1 5.2-6.8 7-10.5 7S4.6 17.2 1.5 12z"/><ellipse cx="12" cy="12" rx="1.7" ry="5.6" fill="#1a0d0a"/>',
+    sauron: '<path fill-rule="evenodd" d="M1 12C4.3 6.4 8.1 4.4 12 4.4S19.7 6.4 23 12c-3.3 5.6-7.1 7.6-11 7.6S4.3 17.6 1 12zm2.9 0c2.6 3.9 5.3 5.4 8.1 5.4s5.5-1.5 8.1-5.4C17.5 8.1 14.8 6.6 12 6.6S6.5 8.1 3.9 12z"/><path d="M12 6.9c1.3 1.5 1.9 3.2 1.9 5.1s-.6 3.6-1.9 5.1c-1.3-1.5-1.9-3.2-1.9-5.1s.6-3.6 1.9-5.1z"/>',
     southrons: '<path d="M6.2 21.5c-2.4-3.3-.2-6.6 4-7.5 3.9-.9 5.9-2.6 5-5.6-.8-2.6-4-2.6-5-.8l-2.1-1c2-4.2 8.4-4 9.4.9 1.1 5.3-2.4 8.4-6.6 9.4-3.2.8-4.6 2.6-2.9 4.6z"/><circle cx="10.3" cy="7.3" r="1.1"/>',
   };
   const IC = {
@@ -912,8 +925,8 @@ a.fixlink:hover { text-decoration: underline; }
   /* ================================================================ state */
   let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
   const gal = { show: "new", q: "", filt: new Set(), list: [] };
-  const zm = { id: null, mode: "side", wording: "plain", actual: false };
-  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, store.get("wotr-cardstyle", {}));
+  const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, FINAL ? {} : store.get("wotr-cardstyle", {})); // the finished kit always uses the chosen defaults
   if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
   const DESIGNS = [["faithful", "Faithful+"], ["parch", "Parchment"], ["banner", "Banner"], ["clean", "Clean"]];
   const STYLE_OPTS = [
@@ -1041,7 +1054,7 @@ a.fixlink:hover { text-decoration: underline; }
   function tileHtml(t) {
     if (t.side === "fp" && t.val === "0") return `<div class="htile"><img src="img/tile/fellowship-special.png" alt="Special Hunt tile: 0"></div>`;
     const face = t.val === "die" ? `<span class="big">${svg(IC.die)}</span>` : t.val === "eye" ? `<span class="big">${die("sh", "special")}</span>` : `<b>${esc(t.val.replace("-", "−"))}</b>`;
-    return `<div class="htile ${t.side === "sh" ? "sh" : ""}" role="img" aria-label="Special Hunt tile: ${esc([t.val, ...t.icons].join(", "))}">${face}${t.icons.length ? `<span class="ic">${t.icons.map((i) => `<i title="${i}">${svg(IC[i])}</i>`).join("")}</span>` : ""}</div>`;
+    return `<div class="htile ${t.side === "sh" ? "sh" : ""} ${t.icons.length ? "has-ic" : ""}" role="img" aria-label="Special Hunt tile: ${esc([t.val, ...t.icons].join(", "))}">${face}${t.icons.length ? `<span class="ic">${t.icons.map((i) => `<i title="${i}">${svg(IC[i])}</i>`).join("")}</span>` : ""}</div>`;
   }
   const tileCaption = (t) => [t.val === "die" ? "Damage: roll a die" : t.val === "eye" ? "Damage: the Eye" : `Damage ${t.val.replace("-", "−")}`, ...t.icons.map(cap)].join(" · ");
 
@@ -1251,7 +1264,7 @@ a.fixlink:hover { text-decoration: underline; }
       else if (e.key === "ArrowLeft") stepZoom(-1);
       else if (e.key === "ArrowRight") stepZoom(1);
     });
-    if (window.matchMedia("(max-width: 640px)").matches) { zm.mode = "swipe"; $("#m-side").setAttribute("aria-pressed", "false"); $("#m-swipe").setAttribute("aria-pressed", "true"); }
+    if (!FINAL && window.matchMedia("(max-width: 640px)").matches) { zm.mode = "swipe"; $("#m-side").setAttribute("aria-pressed", "false"); $("#m-swipe").setAttribute("aria-pressed", "true"); }
     renderGallery();
   }
   let zoomReturn = null;
@@ -1274,7 +1287,7 @@ a.fixlink:hover { text-decoration: underline; }
     pair.classList.toggle("all", zm.mode === "all");
     $(".zoom-body").classList.toggle("wide", zm.mode === "all");
     if (zm.mode === "side") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure><figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox">${nw.html}</div></figure>`;
-    else if (zm.mode === "new") pair.innerHTML = `<figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
+    else if (zm.mode === "new") pair.innerHTML = `<figure>${FINAL ? "" : `<figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption>`}<div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
     else if (zm.mode === "all") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure>` +
       DESIGNS.map(([k, l]) => `<figure><figcaption>${l}${k === CS.design ? " · in use" : ""}</figcaption><div class="cardbox">${renderNew(c, plain, k).html}</div>${k === CS.design ? `<span class="note">In use</span>` : `<button class="btn" data-use="${k}">Use ${l}</button>`}</figure>`).join("");
     else pair.innerHTML = `<figure><figcaption>◀ Printed · Redesign ▶</figcaption><div class="swipe" style="--cut:50%"><div class="cardbox">${renderOrig(c)}</div><div class="cardbox after-layer">${nw.html}</div><div class="handle"></div></div>
@@ -1519,7 +1532,7 @@ a.fixlink:hover { text-decoration: underline; }
       const photos = figPhotos(r.setup, n);
       body = `${head}${nav}
         <div class="site" title="${esc(r.name)}">${esc(r.name)}</div>
-        <div class="sitemeta">${nChip(n)}<span class="tag">Grid ${r.grid}</span><span class="tag">Rulebook ${side === "fp" ? "blue" : "red"} ${rulebookNo(side, ord[i])}</span></div>
+        <div class="sitemeta">${nChip(n)}<span class="tag">Grid ${r.grid}</span><span class="tag study-only">Rulebook ${side === "fp" ? "blue" : "red"} ${rulebookNo(side, ord[i])}</span></div>
         <div class="figs ${photos.length > 5 ? "many" : ""}"><div class="ground"></div><div class="row">${photos.join("")}</div><span class="lbl">The miniatures to place</span></div>
         <div class="units">${Object.entries(r.setup).map(([k, v]) => unitPill(k, v, n)).join("")}</div>`;
     }
@@ -1551,7 +1564,7 @@ a.fixlink:hover { text-decoration: underline; }
   }
   function drawOrderList() {
     const ord = order(), i = st.i[st.side], P = st.side === "fp" ? "F" : "S";
-    $("#order-note").innerHTML = (st.mode === "map"
+    $("#order-note").innerHTML = FINAL ? `${st.mode === "map" ? "Sweeps the board so your hand never doubles back." : "One nation at a time, read across the board."} Drag a site, or use the arrows, to change the order. It is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}` : (st.mode === "map"
       ? "Map order sweeps the board so your hand never doubles back. It is a first proposal and will need a few changes after real games."
       : "By nation: one nation at a time, and inside each nation the board is read like a page, top-left to top-right, then down. The rulebook's numbers are shown on each step for cross-checking.")
       + ` Drag a site, or use the arrows, to change the order. Your order is saved in this browser.${custom[okey()] ? " <b>You have changed this order.</b>" : ""}`;
@@ -1760,7 +1773,7 @@ a.fixlink:hover { text-decoration: underline; }
   /* ================================================================ nations */
   function initNations() {
     $("#natlist").innerHTML = Object.entries(NATIONS).map(([n, N]) => `<div class="panel nat"><div class="big" style="background:${nColor(n)}"><img src="${counterImg(n)}" alt="${esc(N.name)} political counter"></div>
-      <div><span class="code">${N.code} · ${N.side === "fp" ? "Free Peoples" : "Shadow"}</span><h3><span class="ic" style="background:${nColor(n)};color:${inkOn(n)}">${svg(NI[n])}</span>${esc(N.name)}</h3><p>Real counter in a ${N.hue} ring, so the colour stays even when the nation is passive. Small icon: ${N.icon}.</p></div></div>`).join("");
+      <div><span class="code">${N.code} · ${N.side === "fp" ? "Free Peoples" : "Shadow"}</span><h3><span class="ic" style="background:${nColor(n)};color:${inkOn(n)}">${svg(NI[n])}</span>${esc(N.name)}</h3><p>${FINAL ? `Political counter, and icon: ${N.icon}.` : `Real counter in a ${N.hue} ring, so the colour stays even when the nation is passive. Small icon: ${N.icon}.`}</p></div></div>`).join("");
     $("#sw-orig").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${ORIG[n]}" title="${NATIONS[n].name} (printed)"></div>`).join("");
     $("#sw-new").innerHTML = Object.keys(NATIONS).map((n) => `<div class="swatch" style="background:${nColor(n)};color:${inkOn(n)}" title="${NATIONS[n].name}">${svg(NI[n])}</div>`).join("");
     $("#cvdseg").addEventListener("click", (e) => {
@@ -1777,7 +1790,7 @@ a.fixlink:hover { text-decoration: underline; }
   }
 
   /* ================================================================ tabs */
-  const TABS = ["cards", "map", "setup", "politics", "nations", "notes"];
+  const TABS = FINAL ? ["cards", "map", "setup", "politics", "nations"] : ["cards", "map", "setup", "politics", "nations", "notes"];
   let activeTab = null;
   function showTab() {
     const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";
