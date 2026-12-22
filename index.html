@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A fan usability redesign of War of the Ring 2E: all 110 cards, a map finder, step-by-step setup and the Political Track.">
 <meta charset="utf-8">
 <title>War of the Ring Clarity Kit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -49,7 +54,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-body { background: var(--paper); color: var(--ink); font: 17px/1.5 var(--f-ui); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--f-ui); }
+img { max-width: 100%; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--panel); }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .02em; }
 h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; }
@@ -556,7 +562,8 @@ a.fixlink:hover { text-decoration: underline; }
 .sources { margin-top: 22px; font-size: .88rem; color: var(--ink-3); max-width: 90ch; }
 .sources a { color: var(--ink-2); }
 </style>
-
+</head>
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <!-- colour-vision deficiency simulation (Machado et al. 2009, severity 1.0) -->
@@ -1811,3 +1818,5 @@ a.fixlink:hover { text-decoration: underline; }
   });
 })();
 </script>
+</body>
+</html>
