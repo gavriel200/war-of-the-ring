@@ -1168,6 +1168,9 @@ a.fixlink:hover { text-decoration: underline; }
     seg(["#g-new", "#g-old"], ["new", "old"], (v) => { gal.show = v; renderGallery(); });
     $("#gallery").addEventListener("click", (e) => { const b = e.target.closest(".gitem"); if (b) openZoom(b.dataset.id); });
     seg(["#m-side", "#m-swipe", "#m-new", "#m-all"], ["side", "swipe", "new", "all"], (v) => { zm.mode = v; renderZoom(); });
+    // finished kit: one toggle between the new card alone and the new card beside the printed original (remembered)
+    if (FINAL) { zm.mode = store.get("wotr-zoom-compare", false) ? "side" : "new"; $("#f-new").setAttribute("aria-pressed", zm.mode === "new"); $("#f-side").setAttribute("aria-pressed", zm.mode === "side"); }
+    seg(["#f-new", "#f-side"], ["new", "side"], (v) => { zm.mode = v; store.set("wotr-zoom-compare", v === "side"); renderZoom(); });
     seg(["#w-plain", "#w-official"], ["plain", "official"], (v) => { zm.wording = v; renderZoom(); });
     $("#actual").addEventListener("change", (e) => { zm.actual = e.target.checked; renderZoom(); });
     $("#z-close").addEventListener("click", closeZoom);
@@ -1208,7 +1211,7 @@ a.fixlink:hover { text-decoration: underline; }
     pair.classList.toggle("actual", zm.actual);
     pair.classList.toggle("all", zm.mode === "all");
     $(".zoom-body").classList.toggle("wide", zm.mode === "all");
-    if (zm.mode === "side") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure><figure><figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption><div class="cardbox">${nw.html}</div></figure>`;
+    if (zm.mode === "side") pair.innerHTML = `<figure><figcaption>${FINAL ? "Original" : "Printed"}</figcaption><div class="cardbox">${renderOrig(c)}</div></figure><figure><figcaption>${FINAL ? "New" : `Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}`}</figcaption><div class="cardbox">${nw.html}</div></figure>`;
     else if (zm.mode === "new") pair.innerHTML = `<figure>${FINAL ? "" : `<figcaption>Redesign · ${DESIGNS.find((d) => d[0] === CS.design)[1]}</figcaption>`}<div class="cardbox" style="width:min(400px,84vw)">${nw.html}</div></figure>`;
     else if (zm.mode === "all") pair.innerHTML = `<figure><figcaption>Printed</figcaption><div class="cardbox">${renderOrig(c)}</div></figure>` +
       DESIGNS.map(([k, l]) => `<figure><figcaption>${l}${k === CS.design ? " · in use" : ""}</figcaption><div class="cardbox">${renderNew(c, plain, k).html}</div>${k === CS.design ? `<span class="note">In use</span>` : `<button class="btn" data-use="${k}">Use ${l}</button>`}</figure>`).join("");
