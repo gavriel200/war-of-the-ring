@@ -4,6 +4,17 @@ A fan usability study for *War of the Ring, Second Edition*. It redesigns the ca
 
 **Live page:** https://gavriel200.github.io/war-of-the-ring/
 
+## Printable PDFs
+
+| File | What it is |
+|---|---|
+| [All 110 cards](https://gavriel200.github.io/war-of-the-ring/pdf/war-of-the-ring-cards-a4.pdf) | 19 A4 pages, 6 cards per page at the real 67 × 120 mm, with crop marks. Print at 100% / actual size |
+| [Army setup, 2 pages](https://gavriel200.github.io/war-of-the-ring/pdf/war-of-the-ring-setup-2-pages-a4.pdf) | Like rulebook pp. 16–17 (Free Peoples page + Shadow page, each with half the board), renumbered in the new order |
+| [Army setup, 1 page](https://gavriel200.github.io/war-of-the-ring/pdf/war-of-the-ring-setup-rulebook-a4.pdf) | The same on a single A4 landscape page |
+| [Setup with paths](https://gavriel200.github.io/war-of-the-ring/pdf/war-of-the-ring-setup-a4.pdf) · [clean](https://gavriel200.github.io/war-of-the-ring/pdf/war-of-the-ring-setup-plain-a4.pdf) | One page per player with the numbered order, with or without the route lines |
+
+To print the cards in a different style, open the Cards tab, set **Card style**, and press **Print with this style**: it opens the print layout with your settings and the browser's print dialog (choose Save as PDF, A4, 100%, no margins, background graphics on).
+
 ## What's in the page
 
 | Tab | What it does |
@@ -32,7 +43,9 @@ python tools/extract_board.py     # Rulebook PDF -> site/img/board.jpg + "before
 python tools/extract_icons.py     # Rulebook PDF -> real dice icons (SVG), miniature photos, counters, Hunt tiles
 python tools/build_regions.py     # open region data + 105 hand anchors -> data/regions.json (grid refs)
 python tools/trace_regions.py     # board art -> pixel-traced region outlines (seeded watershed)
+python tools/region_tags.py       # tags coastal regions and the map's east edge (for cards that describe places)
 python tools/build_site.py        # site/ -> dist/ (CSS + JS inlined)
+python tools/make_pdfs.py         # print layouts -> pdf/war-of-the-ring-cards-a4.pdf (110 cards, 6 per A4 page at 67 x 120 mm) and three setup sheets (with paths, plain, rulebook style)
 node tools/check_tokens.mjs       # checks every nation named on a card is highlighted
 ```
 

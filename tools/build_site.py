@@ -63,7 +63,18 @@ def main():
     fill(ROOT / "pages", full_document(final))
     (ROOT / "pages" / "study.html").write_text(study_doc, encoding="utf-8")
     (ROOT / "pages" / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"index.html {len(final) // 1024} KB (finished kit) · study.html {len(study_doc) // 1024} KB (design study)")
+    # print layouts: same CSS and JS, a bare body the script fills with A4 sheets (tools/make_pdfs.py prints them)
+    fonts = re.search(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', html).group(0)
+    for name, title, page in (("print-cards", "Cards to print", "A4 portrait"), ("print-setup", "Setup sheet", "A4 landscape"),
+                              ("print-setup-plain", "Setup sheet (no paths)", "A4 landscape"), ("print-setup-rulebook", "Setup sheet (rulebook style)", "A4 landscape"),
+                              ("print-setup-spread", "Setup sheet (rulebook 2-page spread)", "A4 portrait")):
+        doc = ("<!doctype html>\n<html lang=\"en\" class=\"printdoc\">\n<head>\n<meta charset=\"utf-8\">\n"
+               f"<meta name=\"wotr-mode\" content=\"{name}\">\n<title>War of the Ring Clarity Kit: {title}</title>\n{fonts}\n"
+               f"<style>\n{css}\n@page {{ size: {page}; margin: 0; }}\n</style>\n</head>\n<body>\n<main id=\"print\"></main>\n"
+               f"<script>\n{js}</script>\n</body>\n</html>\n")
+        for out in ("dist", "pages"):
+            (ROOT / out / f"{name}.html").write_text(doc, encoding="utf-8")
+    print(f"index.html {len(final) // 1024} KB (finished kit) · study.html {len(study_doc) // 1024} KB (design study) · print-cards.html, print-setup.html")
 
 
 if __name__ == "__main__":

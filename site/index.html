@@ -42,6 +42,7 @@
           <h2>The cards</h2>
           <p class="lede"><span class="final-only">All 110 cards at the printed 67 × 120 mm size. Select a card to read it up close; use ← and → to page through.</span><span class="study-only">All 110 cards, redesigned at the printed 67 × 120 mm size. Select any card to zoom in and compare it with the printed layout.</span></p>
         </div>
+        <div class="ctl-row"><a class="btn primary" id="print-style" href="print-cards.html?print=1" target="_blank" rel="noopener">Print with this style</a><a class="btn pdfbtn" href="pdf/war-of-the-ring-cards-a4.pdf" target="_blank" rel="noopener">Ready-made PDF (A4, 6 per page)</a></div>
         <div class="ctl-row study-only">
           <div class="seg" role="group" aria-label="Gallery shows">
             <button id="g-new" aria-pressed="true">Redesign</button>
@@ -50,7 +51,7 @@
           <label class="rng">Size <input type="range" id="gsize" min="150" max="280" value="190" aria-label="Card size in gallery"></label>
         </div>
       </div>
-      <details class="panel stylebox study-only" id="stylebox" open>
+      <details class="panel stylebox" id="stylebox">
         <summary><span>Card style</span><span class="note" id="stylesum"></span></summary>
         <div class="styleopts" id="styleopts"></div>
       </details>
@@ -106,6 +107,11 @@
           <p class="lede">Pick a player, then step through. The board zooms to each site and shows the actual miniatures that go there. Press ← and → to move between sites; the Back and Next buttons stay in place.</p>
         </div>
         <div class="ctl-row">
+          <span class="pdfset"><span class="note">Setup sheet (A4 PDF):</span>
+            <a class="btn pdfbtn" href="pdf/war-of-the-ring-setup-2-pages-a4.pdf" target="_blank" rel="noopener">Rulebook 2 pages</a>
+            <a class="btn pdfbtn" href="pdf/war-of-the-ring-setup-rulebook-a4.pdf" target="_blank" rel="noopener">Rulebook 1 page</a>
+            <a class="btn pdfbtn" href="pdf/war-of-the-ring-setup-a4.pdf" target="_blank" rel="noopener">With paths</a>
+            <a class="btn pdfbtn" href="pdf/war-of-the-ring-setup-plain-a4.pdf" target="_blank" rel="noopener">Clean</a></span>
           <div class="seg" role="group" aria-label="Player">
             <button id="sp-fp" aria-pressed="true">Free Peoples</button>
             <button id="sp-sh" aria-pressed="false">Shadow</button>

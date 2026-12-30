@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 # Ares Games' copyrighted source PDFs: download them yourself (see README)
 *.pdf
+# ...but keep the printable PDFs the kit generates
+!dist/pdf/*.pdf
 # GitHub Pages build output and deploy worktree
 pages/
 .deploy-gh-pages/

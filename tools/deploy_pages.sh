@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python tools/build_site.py
+python tools/make_pdfs.py
 WT=.deploy-gh-pages
 git fetch -q origin gh-pages
 rm -rf "$WT"; git worktree prune

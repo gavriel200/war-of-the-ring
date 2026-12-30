@@ -211,6 +211,10 @@ ol.steps.one li::before { display: none; }
 .ribbon { align-self: flex-start; font: 700 2.4cqw/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: #fff; background: var(--acc2); padding: 1.1cqw 3.4cqw 1.1cqw 2cqw; clip-path: polygon(0 0, 100% 0, calc(100% - 1.6cqw) 50%, 100% 100%, 0 100%); }
 .inset { margin-top: auto; align-self: center; width: 64%; }
 .inset svg { width: 100%; aspect-ratio: 16 / 9; border-radius: 1.2cqw; display: block; box-shadow: 0 0 0 .45cqw var(--c-ink), 0 0 0 .9cqw var(--c-gold); }
+.inset.full { width: 82%; }
+.inset.full svg { aspect-ratio: 1778 / 1229; }
+.inset.duo { width: 92%; display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 2.4cqw; align-items: center; }
+.inset.duo svg.key { aspect-ratio: 1778 / 1229; }
 .inset .rshape { stroke-linejoin: round; }
 .inset .dim { fill: rgb(10 8 4 / .5); }
 .tilebox { margin-top: auto; display: flex; align-items: center; gap: 3cqw; justify-content: center; }
@@ -564,3 +568,92 @@ a.fixlink:hover { text-decoration: underline; }
 .pipe p { font-size: .9rem; color: var(--ink-2); }
 .sources { margin-top: 22px; font-size: .88rem; color: var(--ink-3); max-width: 90ch; }
 .sources a { color: var(--ink-2); }
+
+/* ---------- print layouts (print-cards.html, print-setup.html -> PDF) ---------- */
+/* SVG-noise textures become a large bitmap per card in a PDF; plain gradients print almost the same */
+.printdoc { --grain: linear-gradient(transparent, transparent); --mottle: linear-gradient(transparent, transparent); }
+.printdoc body { background: #fff; color: #1b1712; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.printdoc #print { display: block; }
+.sheet { position: relative; overflow: hidden; background: #fff; page-break-after: always; break-after: page; }
+.sheet.a4p { width: 210mm; height: 297mm; }
+.sheet.a4l { width: 297mm; height: 210mm; padding: 9mm 10mm 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4mm; }
+.sheet .cards { position: absolute; left: 4.5mm; top: 28.5mm; display: grid; grid-template-columns: repeat(3, 67mm); grid-template-rows: repeat(2, 120mm); }
+.sheet .cardbox { width: 67mm; }
+.sheet .wc { border-radius: 0; box-shadow: none; }
+.sheet .cm { position: absolute; background: #000; }
+.sheet .cm.v { width: .2mm; height: 9.5mm; margin-left: -.1mm; }
+.sheet .cm.h { height: .2mm; width: 4mm; margin-top: -.1mm; }
+.sheet-foot { position: absolute; left: 0; right: 0; bottom: 6mm; text-align: center; font: 8pt var(--f-ui); color: #6b6155; }
+.sheet.a4l .sheet-foot { position: static; padding-bottom: 5mm; }
+.ph { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; border-bottom: .6mm solid; padding-bottom: 2.5mm; }
+.ph .kick { font: 600 7pt var(--f-display); letter-spacing: .16em; text-transform: uppercase; color: #6b6155; }
+.ph h1 { font: 700 18pt/1.1 var(--f-display); margin: 0; }
+.ph p { font: 9pt/1.35 var(--f-ui); color: #3d342a; max-width: 120mm; text-align: right; margin: 0; }
+.pbody { display: grid; grid-template-columns: 200mm minmax(0, 1fr); gap: 6mm; min-height: 0; }
+.pboard { width: 200mm; height: auto; border-radius: 2mm; box-shadow: 0 0 0 .3mm #8d7b58; }
+.plist { display: grid; gap: 2.2mm; align-content: start; font: 8.6pt/1.25 var(--f-ui); }
+.pg h4 { display: flex; align-items: center; gap: 1.5mm; margin: 0; padding: .8mm 2mm; border-radius: 1mm; font: 700 8.5pt var(--f-display); letter-spacing: .04em; }
+.pg h4 svg { width: 3.6mm; height: 3.6mm; }
+.pg ol { list-style: none; margin: .8mm 0 0; padding: 0; display: grid; gap: .5mm; }
+.pg li { display: grid; grid-template-columns: 8mm minmax(0, 1fr) auto; gap: 1.6mm; align-items: center; }
+.pg .no { font: 700 7.5pt var(--f-display); text-align: center; border-radius: 99px; padding: .3mm 0; }
+.pg .nm { font-weight: 700; }
+.u { display: inline-flex; gap: 1.6mm; align-items: center; white-space: nowrap; }
+.u span { display: inline-flex; gap: .4mm; align-items: center; font-weight: 700; }
+.u svg { width: 3mm; height: 3mm; color: #3d342a; }
+.pg .re { margin: .6mm 0 0 9.6mm; font-size: 7.8pt; color: #5a5044; display: flex; gap: 2mm; align-items: center; }
+@media screen { .printdoc body { background: #888; } .printdoc .sheet { margin: 8mm auto; box-shadow: 0 2mm 6mm rgb(0 0 0 / .4); } }
+
+.pdfbtn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.pdfbtn::before { content: ""; width: 14px; height: 16px; background: currentColor; clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); opacity: .8; }
+
+/* rulebook replica of the Army Setup spread */
+.sheet.rb { background: #e8e4da; padding: 7mm 7mm 0; grid-template-rows: minmax(0, 1fr) auto; }
+.rb-panel { background: #fbfaf6; border: .3mm solid #cfc8b8; border-radius: 1mm; padding: 3mm 3mm 3mm; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2.5mm; min-height: 0; }
+.rb-band { background: #dcd6c8; font: 700 9pt var(--f-display); letter-spacing: .25em; text-transform: uppercase; color: #8a6d3b; padding: 1.4mm 3mm; }
+.rb-body { display: grid; grid-template-columns: 42mm minmax(0, 1fr) 42mm; gap: 3mm; align-items: start; min-height: 0; }
+.rb-board { width: 100%; height: auto; border: .8mm solid #1d1a16; }
+.rb-col { font: 6.6pt/1.18 "Crimson Pro", Georgia, serif; color: #2a2520; display: grid; gap: 1.6mm; }
+.rb-nat h3 { font: 700 8.6pt/1.1 "Crimson Pro", Georgia, serif; margin: 0 0 .8mm; letter-spacing: 0; }
+.rb-col.fp h3 { color: #1d4f9c; } .rb-col.sh h3 { color: #c4251c; text-align: right; }
+.rb-it { display: grid; grid-template-columns: 4.4mm minmax(0, 1fr); gap: 1.2mm; align-items: start; margin-bottom: .7mm; }
+.rb-col.sh .rb-it { grid-template-columns: minmax(0, 1fr) 4.4mm; text-align: right; }
+.rb-col.sh .rb-it .rb-no { order: 2; }
+.rb-no { display: grid; place-items: center; width: 4.4mm; height: 4.4mm; color: #fff; font: 700 7pt Georgia, serif; }
+.rb-col.fp .rb-no { background: #1d4f9c; } .rb-col.sh .rb-no { background: #c4251c; }
+.rb-re { margin: 0; padding-left: 5.6mm; }
+.rb-col.sh .rb-re { padding: 0 5.6mm 0 0; text-align: right; }
+.pdfset { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ---- extra card style options (study page) ---- */
+.ni-off .tk-nat .ni { display: none; }
+.st-num ol.steps li::before { content: counter(s) "."; }
+.st-dot ol.steps li::before { content: "•"; font-size: 1.2em; line-height: 1.05; }
+.st-none ol.steps li { grid-template-columns: minmax(0, 1fr); }
+.st-none ol.steps li::before { display: none; }
+.tt-left .hd .tt, .tt-left .hd .tl { text-align: left; }
+.wc.new.rq-box .req { background: rgb(255 255 255 / .24); border: 0; border-radius: 1cqw; padding: 1.1cqw 1.8cqw; }
+.wc.new.rq-line .req { background: none; border: 0; border-bottom: .3cqw dotted var(--rule); border-radius: 0; padding: 0 0 1.3cqw; }
+.wc.new.rq-plain .req { background: none; border: 0; padding: 0; }
+.wc.new.cbs-plain .cb { background: none; }
+.wc.new.cbs-band .cb { background: color-mix(in srgb, var(--frame) 16%, transparent); }
+.cbt { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; }
+.initb { display: none; }
+.ip-badge .initb { display: inline-grid; place-items: center; flex: none; width: 7.4cqw; height: 7.4cqw; border-radius: 50%; background: var(--acc2); color: #fff; font: 700 4cqw/1 var(--f-display); box-shadow: 0 0 0 .45cqw var(--c-gold); }
+.ip-badge .ft span:first-child { visibility: hidden; }
+.wc.co-square, .co-square .face { border-radius: 0 !important; }
+
+/* two-page spread like rulebook pp. 16-17 (A4 portrait each) */
+.sheet.a4p.rb { padding: 8mm 7mm 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 3mm; }
+.sheet.a4p.rb .sheet-foot { position: static; padding-bottom: 5mm; }
+.rbs .rb-body { grid-template-columns: 46mm minmax(0, 1fr); }
+.rbs .rb-body.sh { grid-template-columns: minmax(0, 1fr) 46mm; }
+.rbs .rb-col { font-size: 8.2pt; gap: 2.4mm; }
+.rbs .rb-nat h3 { font-size: 10.5pt; }
+.rbs .rb-no { width: 5.4mm; height: 5.4mm; font-size: 8.4pt; }
+.rbs .rb-it { grid-template-columns: 5.4mm minmax(0, 1fr); }
+.rbs .rb-col.sh .rb-it { grid-template-columns: minmax(0, 1fr) 5.4mm; }
+.rb-band.right { text-align: right; }
+
+.print-hint { max-width: 210mm; margin: 8mm auto 0; padding: 4mm 5mm; background: #fff7dc; border: .4mm solid #c8a45a; border-radius: 2mm; font: 10.5pt/1.45 var(--f-ui); color: #2a2118; }
+@media print { .print-hint { display: none; } }

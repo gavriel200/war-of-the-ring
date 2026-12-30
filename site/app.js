@@ -11,8 +11,10 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   // two builds of one page: the finished kit (default) and the design study (study.html)
-  const FINAL = (document.querySelector('meta[name="wotr-mode"]')?.content || "final") === "final";
-  if (FINAL) document.documentElement.classList.add("final");
+  // modes: final (the finished kit), study (design study + dev options), print-cards / print-setup (PDF layouts)
+  const MODE = document.querySelector('meta[name="wotr-mode"]')?.content || "final";
+  const FINAL = MODE !== "study";
+  if (MODE === "final") document.documentElement.classList.add("final");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -72,7 +74,9 @@
   let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
   const gal = { show: "new", q: "", filt: new Set(), list: [] };
   const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
-  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "on", grid: "off", dfaces: "die" }, FINAL ? {} : store.get("wotr-cardstyle", {})); // the finished kit always uses the chosen defaults
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "crop", shade: "medium", grid: "off", natic: "on", steps: "roman", title: "center", req: "box", combat: "tint", initpos: "corner", corners: "round", dfaces: "die" }, store.get("wotr-cardstyle", {}));
+  // a print page takes its card style from the link (?design=parch&inset=map...), so it prints what the person chose
+  if (MODE === "print-cards") { const q = new URLSearchParams(location.search); for (const k of Object.keys(CS)) if (q.has(k)) CS[k] = q.get(k); }
   if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
   const DESIGNS = [["faithful", "Faithful+"], ["parch", "Parchment"], ["banner", "Banner"], ["clean", "Clean"]];
   const STYLE_OPTS = [
@@ -80,10 +84,18 @@
     ["dice", "Die results", [["plus", "Die + number"], ["in", "Number in die"], ["pip", "Die face"]]],
     ["names", "Characters, Nazgûl, Fellowship", [["tint", "Highlight"], ["off", "Plain"]]],
     ["places", "Places", [["tint", "Nation colour"], ["line", "Underline"]]],
-    ["inset", "Board inset", [["on", "On"], ["off", "Off"]]],
+    ["inset", "Board inset", [["crop", "Close-up"], ["whole", "Whole map"], ["wholepin", "Whole map + pins"], ["whole1", "Whole map + one ring"], ["nation", "Nation territory"], ["map", "Clean map"], ["mono", "Colour on grey"], ["duo", "Map + close-up"], ["off", "Off"]]],
+    ["shade", "Inset shading", [["light", "Light"], ["medium", "Medium"], ["heavy", "Heavy"]]],
     ["grid", "Grid squares in text", [["off", "Off"], ["on", "On"]]],
+    ["natic", "Nation icons in text", [["on", "On"], ["off", "Off"]]],
+    ["steps", "Step markers", [["roman", "I II III"], ["num", "1 2 3"], ["dot", "Bullets"], ["none", "None"]]],
+    ["title", "Title", [["center", "Centred"], ["left", "Left"]]],
+    ["req", "“Requires” style", [["box", "Box"], ["line", "Rule under"], ["plain", "Plain"]]],
+    ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"]]],
+    ["initpos", "Initiative", [["corner", "Bottom-left"], ["badge", "Badge by title"]]],
+    ["corners", "Corners", [["round", "Rounded"], ["square", "Square"]]],
   ];
-  const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces}`;
+  const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces} ni-${CS.natic} st-${CS.steps} tt-${CS.title} rq-${CS.req} cbs-${CS.combat} ip-${CS.initpos} co-${CS.corners}`;
 
   /* ================================================================ text */
   let TOKRE = null, PLACE_ALIASES = {}, TOKSIDE = "fp"; // TOKSIDE: whose dice icons to draw in the card being rendered
@@ -204,6 +216,38 @@
   }
   const tileCaption = (t) => [t.val === "die" ? "Damage: roll a die" : t.val === "eye" ? "Damage: the Eye" : `Damage ${t.val.replace("-", "−")}`, ...t.icons.map(cap)].join(" · ");
 
+  /* ================================================================ places a card refers to without naming them
+     ("a Gondor coastal region", "an Elven Stronghold", "within two regions of Moria"...). Each rule maps a phrase in
+     the card's official text to the regions it means, using the region data (nation, settlement, coastal, east_edge). */
+  const NAT_WORD = { Dwarven: "dwarves", Elven: "elves", Gondor: "gondor", North: "north", Rohan: "rohan", Isengard: "isengard", Sauron: "sauron", "Southron & Easterlings": "southrons", "Southron and Easterling": "southrons", "Southron & Easterling": "southrons" };
+  const NATW = Object.keys(NAT_WORD).map((k) => k.replace("&", "\\&")).join("|");
+  const regsOf = (n, pred = () => true) => REG.filter((r) => r.nation === n && pred(r));
+  const within = (id, k) => { let seen = new Set([id]), front = [id]; for (let i = 0; i < k; i++) { const nx = []; for (const f of front) for (const a of REGID[f].adjacency) if (!seen.has(a)) { seen.add(a); nx.push(a); } front = nx; } return [...seen].map((x) => REGID[x]); };
+  const IMPLIED = [
+    // "a Gondor coastal region" (Corsairs of Umbar) / "a coastal region" (Círdan's Ships)
+    [new RegExp(`(${NATW}) coastal regions?`), (m) => regsOf(NAT_WORD[m[1]], (r) => r.coastal)],
+    [new RegExp(`(?<!(?:${NATW}) )coastal region`), () => REG.filter((r) => r.coastal)],
+    // "a Rohan region", "Gondor or Rohan region"
+    [new RegExp(`(${NATW})(?: or (${NATW}))? regions?\\b`), (m) => [m[1], m[2]].filter(Boolean).flatMap((w) => regsOf(NAT_WORD[w]))],
+    // "Elven Stronghold", "Sauron Strongholds", "Gondor City or Stronghold", "Isengard Settlement"
+    [new RegExp(`(${NATW}) (City or Stronghold|Strongholds?|Settlements?)\\b`), (m) => regsOf(NAT_WORD[m[1]], (r) =>
+      /Settlement/.test(m[2]) ? ["Town", "City", "Stronghold"].includes(r.settlement) : /City/.test(m[2]) ? ["City", "Stronghold"].includes(r.settlement) : r.settlement === "Stronghold")],
+    // "a free Rohan region containing a Settlement"
+    [new RegExp(`(${NATW}) region containing a Settlement`), (m) => regsOf(NAT_WORD[m[1]], (r) => !!r.settlement && r.settlement !== "Fortification")],
+    // "within two regions of Moria"
+    [/within two regions of ([A-Z][\w' ]+?)\./, (m) => { const r = REGBY[fold(m[1])]; return r ? within(r.id, 2) : []; }],
+    // "adjacent to North or South Dunland"
+    [/adjacent to North or South Dunland/, () => ["North Dunland", "South Dunland"].flatMap((n) => REGBY[fold(n)].adjacency.map((a) => REGID[a]))],
+    // "inside the Southron and Easterling Nation ... adjacent to the eastern edge of the map"
+    [/eastern edge of the map/, () => regsOf("southrons", (r) => r.east_edge)],
+  ];
+  function impliedPlaces(lines) {
+    const text = lines.map((l) => l[1]).join(" ");
+    const out = new Set();
+    for (const [re, fn] of IMPLIED) { const m = text.match(re); if (m) for (const r of fn(m)) if (r) out.add(r.id); }
+    return out;
+  }
+
   /* ================================================================ card renderers */
   const deckSize = (c) => c.deck === "character_card" ? (c.faction === "fp" ? 11 : 3) : 24;
   const sideCls = (c) => c.faction === "fp" ? "fp" : "sh";
@@ -232,20 +276,76 @@
   }
 
   const ring = (poly) => "M" + poly.map((p) => p.join(" ")).join("L") + "Z";
-  /* zoomed board inset: crop around the named regions, outline each in its nation colour */
-  function locator(ids) {
-    const rs = ids.map((id) => REGID[id]).filter(Boolean);
+  /* ---- board insets: several ways to show where the named places are (style option "inset") ---- */
+  let INSET_N = 0;
+  const NHEX = (n) => n ? "#" + NATIONS[n].hex.toString(16).padStart(6, "0") : "#d9b54a";
+  const SHADE = { light: 0.28, medium: 0.5, heavy: 0.74 };
+  function bbox(rs) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const r of rs) for (const [x, y] of r.polygon) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-    let w = Math.max(x1 - x0 + 100, 360), h = Math.max(y1 - y0 + 80, 203);
-    if (w / h > 16 / 9) h = w * 9 / 16; else w = h * 16 / 9;
-    let vx = (x0 + x1) / 2 - w / 2, vy = (y0 + y1) / 2 - h / 2;
-    vx = Math.max(0, Math.min(BW - w, vx)); vy = Math.max(0, Math.min(BH - h, vy));
-    const sw = w / 360;
-    return `<div class="inset"><svg viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Board detail: ${esc(rs.map((r) => r.name).join(", "))}">
-      <image href="img/board.jpg" width="${BW}" height="${BH}"/>
-      <path class="dim" fill-rule="evenodd" d="M0 0H${BW}V${BH}H0Z ${rs.map((r) => ring(r.polygon)).join(" ")}"/>
-      ${rs.map((r) => `<path d="${ring(r.polygon)}" fill="none" stroke="rgba(0,0,0,.7)" stroke-width="${(9 * sw).toFixed(1)}" stroke-linejoin="round"/><path class="rshape" d="${ring(r.polygon)}" fill="${nColor(r.nation)}" fill-opacity=".28" stroke="${r.nation ? nColor(r.nation) : "#ffd65c"}" stroke-width="${(4 * sw).toFixed(1)}"/><path d="${ring(r.polygon)}" fill="none" stroke="#ffe9a8" stroke-width="${(1.2 * sw).toFixed(1)}"/>`).join("")}</svg></div>`;
+    return { x0, y0, x1, y1 };
+  }
+  /* a viewBox of the given aspect around a box, at least minW wide, kept on the board */
+  function frame(b, minW, ratio, pad = 90) {
+    let w = Math.max(b.x1 - b.x0 + pad, minW), h = Math.max(b.y1 - b.y0 + pad * 0.8, minW / ratio);
+    if (w / h > ratio) h = w / ratio; else w = h * ratio;
+    w = Math.min(w, BW); h = Math.min(h, BH);
+    const vx = Math.max(0, Math.min(BW - w, (b.x0 + b.x1) / 2 - w / 2)), vy = Math.max(0, Math.min(BH - h, (b.y0 + b.y1) / 2 - h / 2));
+    return { vx, vy, w, h, sw: w / 360, vb: `${vx.toFixed(0)} ${vy.toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}` };
+  }
+  const IMG = `<image href="img/board.jpg" width="${BW}" height="${BH}"/>`;
+  const shadeOut = (rs, a) => `<path fill="#0a0804" fill-opacity="${a}" fill-rule="evenodd" d="M0 0H${BW}V${BH}H0Z ${rs.map((r) => ring(r.polygon)).join(" ")}"/>`;
+  /* the target outline: dark halo, nation-colour line, thin light inner line */
+  const outlineT = (r, sw, fill = 0.28) => `<path d="${ring(r.polygon)}" fill="none" stroke="rgba(0,0,0,.72)" stroke-width="${(9 * sw).toFixed(1)}" stroke-linejoin="round"/><path d="${ring(r.polygon)}" fill="${NHEX(r.nation)}" fill-opacity="${fill}" stroke="${NHEX(r.nation)}" stroke-width="${(4 * sw).toFixed(1)}" stroke-linejoin="round"/><path d="${ring(r.polygon)}" fill="none" stroke="#ffe9a8" stroke-width="${(1.2 * sw).toFixed(1)}" stroke-linejoin="round"/>`;
+  const svgBox = (vb, body, label, cls = "") => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Board detail: ${esc(label)}">${body}</svg>`;
+  function locator(ids) {
+    const rs = ids.map((id) => REGID[id]).filter(Boolean);
+    if (!rs.length) return "";
+    const label = rs.map((r) => r.name).join(", "), a = SHADE[CS.shade] ?? 0.5, id = "ins" + ++INSET_N;
+    const mode = CS.inset === "on" ? "crop" : CS.inset;
+    if (mode === "whole" || mode === "wholepin" || mode === "whole1") {
+      // the whole board, everything else shaded; the places glow gold. Variants add a pin per place or one ring round the group.
+      const sw = BW / 360;
+      const glow = rs.map((r) => `<path d="${ring(r.polygon)}" fill="none" stroke="#ffd65c" stroke-opacity=".55" stroke-width="${(7 * sw).toFixed(1)}" stroke-linejoin="round"/>`).join("");
+      let extra = "";
+      if (mode === "wholepin") extra = rs.map((r) => `<g transform="translate(${r.x} ${r.y}) scale(4.2) translate(-12 -22)"><path d="M12 1a8 8 0 00-8 8c0 5.8 8 14 8 14s8-8.2 8-14a8 8 0 00-8-8z" fill="#ffd65c" stroke="#1a140c" stroke-width="1.6"/><circle cx="12" cy="9" r="3" fill="#1a140c"/></g>`).join("");
+      if (mode === "whole1") { const b = bbox(rs); const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, rx = (b.x1 - b.x0) / 2 + 60, ry = (b.y1 - b.y0) / 2 + 60;
+        extra = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="22"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffd65c" stroke-width="11"/>`; }
+      return `<div class="inset full">${svgBox(`0 0 ${BW} ${BH}`, IMG + shadeOut(rs, Math.min(0.85, a + 0.15)) + glow + rs.map((r) => outlineT(r, sw * 0.6, 0.5)).join("") + extra, label)}</div>`;
+    }
+    if (mode === "nation") {
+      // the place's whole nation painted in its colour; the place itself strongest
+      const nats = new Set(rs.map((r) => r.nation).filter(Boolean));
+      const terr = REG.filter((r) => nats.has(r.nation) && !rs.includes(r));
+      const f = frame(bbox([...rs, ...terr]), 420, 16 / 9, 60);
+      const terrBody = terr.map((r) => `<path d="${ring(r.polygon)}" fill="${NHEX(r.nation)}" fill-opacity=".34" stroke="${NHEX(r.nation)}" stroke-width="${(2 * f.sw).toFixed(1)}" stroke-linejoin="round"/>`).join("");
+      return `<div class="inset">${svgBox(f.vb, IMG + shadeOut([...rs, ...terr], a) + terrBody + rs.map((r) => outlineT(r, f.sw, 0.55)).join(""), label)}</div>`;
+    }
+    if (mode === "map") {
+      // a clean drawn map: no board art, just sea, land, light nation tints and the place in solid colour
+      const f = frame(bbox(rs), 520, 16 / 9, 160);
+      const inView = REG.filter((r) => { const b = bbox([r]); return b.x1 > f.vx && b.x0 < f.vx + f.w && b.y1 > f.vy && b.y0 < f.vy + f.h; });
+      const land = inView.map((r) => `<path d="${ring(r.polygon)}" fill="${r.nation ? NHEX(r.nation) : "#e9dcb8"}" fill-opacity="${r.nation ? 0.22 : 1}" stroke="#8d7b58" stroke-width="${(0.9 * f.sw).toFixed(1)}" stroke-linejoin="round"/>`).join("");
+      const under = inView.map((r) => `<path d="${ring(r.polygon)}" fill="#efe5c8"/>`).join("");
+      const tgt = rs.map((r) => `<path d="${ring(r.polygon)}" fill="${NHEX(r.nation)}" stroke="#1c1610" stroke-width="${(2.6 * f.sw).toFixed(1)}" stroke-linejoin="round"/>`).join("");
+      return `<div class="inset">${svgBox(f.vb, `<rect x="0" y="0" width="${BW}" height="${BH}" fill="#9dbccd"/>${under}${land}${tgt}`, label)}</div>`;
+    }
+    if (mode === "mono") {
+      // the board in grey, only the place in full colour
+      const f = frame(bbox(rs), 360, 16 / 9);
+      const defs = `<defs><filter id="${id}g"><feColorMatrix type="saturate" values="0.08"/><feComponentTransfer><feFuncR type="linear" slope="${1 - a * 0.6}"/><feFuncG type="linear" slope="${1 - a * 0.6}"/><feFuncB type="linear" slope="${1 - a * 0.6}"/></feComponentTransfer></filter><clipPath id="${id}c">${rs.map((r) => `<path d="${ring(r.polygon)}"/>`).join("")}</clipPath></defs>`;
+      const body = `${defs}<image href="img/board.jpg" width="${BW}" height="${BH}" filter="url(#${id}g)"/><image href="img/board.jpg" width="${BW}" height="${BH}" clip-path="url(#${id}c)"/>` +
+        rs.map((r) => `<path d="${ring(r.polygon)}" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="${(8 * f.sw).toFixed(1)}" stroke-linejoin="round"/><path d="${ring(r.polygon)}" fill="none" stroke="${NHEX(r.nation)}" stroke-width="${(3.4 * f.sw).toFixed(1)}" stroke-linejoin="round"/>`).join("");
+      return `<div class="inset">${svgBox(f.vb, body, label)}</div>`;
+    }
+    const f = frame(bbox(rs), 360, 16 / 9);
+    const crop = svgBox(f.vb, IMG + shadeOut(rs, a) + rs.map((r) => outlineT(r, f.sw)).join(""), label);
+    if (mode === "duo") {
+      // a small whole-board key with the close-up's area marked, beside the close-up
+      const key = svgBox(`0 0 ${BW} ${BH}`, IMG + `<rect x="0" y="0" width="${BW}" height="${BH}" fill="#0a0804" fill-opacity=".35"/><rect x="${f.vx.toFixed(0)}" y="${f.vy.toFixed(0)}" width="${f.w.toFixed(0)}" height="${f.h.toFixed(0)}" fill="rgba(255,214,92,.18)" stroke="#ffd65c" stroke-width="22"/>`, "Whole board", "key");
+      return `<div class="inset duo">${key}${crop}</div>`;
+    }
+    return `<div class="inset">${crop}</div>`;
   }
 
   function renderNew(c, plain, design = CS.design) {
@@ -275,7 +375,7 @@
         <div class="hd"><img class="portrait" src="img/fig/${PORTRAIT[c.title]}.png" alt=""><div><div class="tt">${esc(c.title)}</div><div class="tl">${esc(c.subtitle)}</div></div><span class="cno" style="font:700 2.6cqw var(--f-display);color:var(--ink2);align-self:start">${c.n}/${deckSize(c)}</span></div>
         <div class="stats">${stats}</div>
         <div class="activates">${actHtml}</div>
-        <div class="ev fit" style="padding-bottom:4.5cqw">${ab}</div></div></div>`, found, edits: 0, hand: false };
+        <div class="ev fit" style="padding-bottom:4.5cqw">${ab}${(() => { const pl = [...new Set([...found, ...impliedPlaces(c.lines)])]; return pl.length && CS.inset !== "off" ? locator(pl) : ""; })()}</div></div></div>`, found, edits: 0, hand: false };
     }
     const w = plain && WORD[c.id];
     const ev = structure(c.lines, plain);
@@ -290,9 +390,9 @@
     if (ev.steps.length) evh += `<ol class="steps ${ev.steps.length === 1 ? "one" : ""}">${ev.steps.map((s) => `<li><span>${T(s)}</span></li>`).join("")}</ol>`;
     if (ev.whl) evh += `<p class="whl"><span class="lead">While in play</span>${T(ev.whl)}</p>`;
     if (ev.end) evh += `<p class="end"><span class="lead">Leaves play</span>${T(ev.end)}</p>`;
-    const places = [...found];
+    const places = [...new Set([...found, ...impliedPlaces(c.lines)])];
     if (tile) evh += `<div class="tilebox">${tileHtml(tile)}<span class="cap">${esc(tileCaption(tile))}</span></div>`;
-    else if (places.length && CS.inset === "on") evh += locator(places);
+    else if (places.length && CS.inset !== "off") evh += locator(places);
     let cbh = cs.pre ? `<p class="req"><span class="lead">Requires</span>${T(cs.pre)}</p>` : "";
     cbh += `<p>${cs.steps.map(T).join(" ")}</p>`;
     const init = esc((cb.init || "").replace("-", "–"));
@@ -300,7 +400,7 @@
       <div class="hd"><span class="orb" title="Play with an Event die">${die(sd, "event")}</span><div><div class="tt">${esc(c.title)}</div></div><span class="orb" title="Or with a ${esc(c.type)} die">${die(sd, typeKey(c))}</span></div>
       <div class="ev fit">${evh}</div>
       <div class="split">or in battle</div>
-      <div class="cb fit"><div class="cbt">${esc(cb.title)}</div>${cbh}</div>
+      <div class="cb fit"><div class="cbt"><span>${esc(cb.title)}</span><b class="initb" title="Initiative">${init}</b></div>${cbh}</div>
       <div class="ft"><span>${init}</span><span>${c.n}/${deckSize(c)}</span></div>
     </div></div>`;
     return { html, found, edits: ev.edits + cs.edits, ev, cs, stg, hand: !!w, tile };
@@ -351,7 +451,9 @@
   }
   function renderStyleOpts() {
     $("#styleopts").innerHTML = STYLE_OPTS.map(([k, label, opts]) => `<div class="opt"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button data-sk="${k}" data-sv="${v}" aria-pressed="${CS[k] === v}">${l}</button>`).join("")}</div></div>`).join("");
-    $("#stylesum").textContent = `${DESIGNS.find((d) => d[0] === CS.design)[1]} design. Open “All designs” on any card to compare them.`;
+    $("#stylesum").textContent = `${DESIGNS.find((d) => d[0] === CS.design)[1]} design.${FINAL ? "" : " Open “All designs” on any card to compare them."}`;
+    const q = new URLSearchParams(CS); q.set("print", "1");
+    const a = $("#print-style"); if (a) a.href = "print-cards.html?" + q;
   }
   function renderGallery() {
     $("#filters").innerHTML = FILTERS.map(([k, l]) => `<button class="chipbtn" data-f="${k}" aria-pressed="${gal.filt.has(k)}">${l}</button>`).join("");
@@ -950,13 +1052,105 @@
     if (t === "setup") requestAnimationFrame(drawSetup);
   }
 
+  /* ================================================================ print layouts (rendered to PDF by tools/make_pdfs.py) */
+  const ready = () => { document.body.dataset.ready = "1"; };
+  /* A4 portrait, 3 x 2 cards at 67 x 120 mm (201 x 240 mm), edge to edge so one cut separates two cards,
+     crop marks in the margins */
+  async function printCards() {
+    const order = GROUPS.flatMap(([g]) => CARDS.filter((c) => `${c.faction}|${c.deck}` === g));
+    const per = 6, sheets = [];
+    for (let i = 0; i < order.length; i += per) sheets.push(order.slice(i, i + per));
+    const X = [4.5, 71.5, 138.5, 205.5], Y = [28.5, 148.5, 268.5];
+    const marks = X.map((x) => `<i class="cm v" style="left:${x}mm;top:17mm"></i><i class="cm v" style="left:${x}mm;top:270.5mm"></i>`).join("") +
+      Y.map((y) => `<i class="cm h" style="top:${y}mm;left:0"></i><i class="cm h" style="top:${y}mm;left:206mm"></i>`).join("");
+    const hint = `<div class="print-hint"><b>Print these ${order.length} cards:</b> press Ctrl+P (⌘P on a Mac), choose <b>Save as PDF</b> or your printer, paper <b>A4</b>, scale <b>100% / Actual size</b>, margins <b>None</b>, and turn on <b>Background graphics</b>. Then cut along the marks.</div>`;
+    $("#print").innerHTML = hint + sheets.map((cs, s) => `<section class="sheet a4p">${marks}
+      <div class="cards">${cs.map((c) => `<div class="cardbox">${renderNew(c, true).html}</div>`).join("")}</div>
+      <p class="sheet-foot">War of the Ring Clarity Kit · cards ${s * per + 1}–${s * per + cs.length} of ${order.length} · sheet ${s + 1} of ${sheets.length} · print at 100% (actual size) on A4, then cut along the marks</p></section>`).join("");
+    await document.fonts?.ready;
+    fit($("#print"));
+    // opened from "Print with this style": show the browser's print dialog (choose Save as PDF, A4, 100%)
+    if (new URLSearchParams(location.search).get("print") === "1") setTimeout(() => window.print(), 300);
+    ready();
+  }
+  /* A4 landscape, one page per player: the board with the numbered sites in placement order, and the list */
+  async function printSetup(variant) {
+    if (variant === "rulebook") return printRulebook();
+    if (variant === "spread") return printRulebook(true);
+    const page = (side) => {
+      const ord = BY_NATION[side], P = side === "fp" ? "F" : "S", ink = side === "fp" ? "#1f4d68" : "#7c2216";
+      const pts = ord.map((n) => byName(n));
+      // dashed path through each nation's sites, in order
+      const paths = variant === "plain" ? "" : NATION_ORDER[side].map((nat) => { const rs = pts.filter((r) => setupNation(r) === nat); return rs.length > 1 ? `<polyline points="${rs.map((r) => `${r.x},${r.y - 40}`).join(" ")}" fill="none" stroke="${NHEX(nat)}" stroke-width="7" stroke-dasharray="16 10" stroke-linecap="round" opacity=".95"/>` : ""; }).join("");
+      const markers = pts.map((r, i) => `<g><circle cx="${r.x}" cy="${r.y - 40}" r="27" fill="${NHEX(setupNation(r))}" stroke="#fff" stroke-width="4"/><text x="${r.x}" y="${r.y - 40}" fill="${inkOn(setupNation(r))}" font-family="Cinzel, serif" font-weight="700" font-size="24" text-anchor="middle" dominant-baseline="central">${P}${i + 1}</text></g>`).join("");
+      const board = `<svg class="pboard" viewBox="0 0 ${BW} ${BH}">${IMG}<rect width="${BW}" height="${BH}" fill="#fff" fill-opacity=".12"/>${paths}${markers}</svg>`;
+      let n = 0;
+      const groups = NATION_ORDER[side].map((nat) => {
+        const items = ord.filter((nm) => setupNation(byName(nm)) === nat);
+        const rows = items.map((nm) => { n = ord.indexOf(nm) + 1; const r = byName(nm);
+          return `<li><b class="no" style="background:${NHEX(nat)};color:${inkOn(nat)}">${P}${n}</b><span class="nm">${esc(nm)}</span><span class="u">${Object.entries(r.setup).map(([k, v]) => `<span>${svg(IC[k])}${v}</span>`).join("")}</span></li>`; }).join("");
+        const re = NATDATA[nat].reinforcements;
+        const reTxt = ["regular", "elite", "leader", "nazgul"].filter((k) => re[k]).map((k) => `<span>${svg(IC[k])}${re[k]}</span>`).join("");
+        return `<div class="pg"><h4 style="background:${NHEX(nat)};color:${inkOn(nat)}">${svg(NI[nat])}${esc(NATIONS[nat].name)}</h4><ol>${rows}</ol><p class="re">Reinforcements <span class="u">${reTxt}</span></p></div>`;
+      }).join("");
+      return `<section class="sheet a4l"><header class="ph" style="border-color:${ink}"><div><span class="kick">War of the Ring · Second Edition</span><h1>Army setup · ${side === "fp" ? "Free Peoples" : "Shadow"}</h1></div>
+        <p>Place one nation at a time, in the numbered order: ${P}1 to ${P}${ord.length}. Units: <span class="u">${svg(IC.regular)} Regular ${svg(IC.elite)} Elite ${svg(IC.leader)} Leader${side === "sh" ? ` ${svg(IC.nazgul)} Nazgûl` : ""}</span></p></header>
+        <div class="pbody">${board}<div class="plist">${groups}</div></div>
+        <p class="sheet-foot">War of the Ring Clarity Kit · ${side === "fp" ? "Free Peoples F1–F19" : "Shadow S1–S16"} · board art © Ares Games</p></section>`;
+    };
+    $("#print").innerHTML = page("fp") + page("sh");
+    await document.fonts?.ready;
+    await Promise.all($$("#print image").map(() => new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = "img/board.jpg"; })));
+    ready();
+  }
+
+  /* close copy of the rulebook's Army Setup spread (pp. 16-17) on one A4 landscape page, renumbered in the kit's order:
+     Free Peoples list on the left, Shadow list on the right, plain numbers in blue and red squares */
+  async function printRulebook(spread = false) {
+    const UN = { regular: "Regular", elite: "Elite", leader: "Leader", nazgul: "Nazgûl" };
+    const units = (o) => ["regular", "elite", "leader", "nazgul"].filter((k) => o[k]).map((k) => `${o[k]} ${UN[k]}`).join(", ") + ".";
+    const col = (side) => NATION_ORDER[side].map((nat) => {
+      const ord = BY_NATION[side];
+      const items = ord.filter((nm) => setupNation(byName(nm)) === nat).map((nm) => {
+        const r = byName(nm);
+        return `<div class="rb-it"><b class="rb-no">${ord.indexOf(nm) + 1}</b><div><b>${esc(nm)}:</b><br>${units(r.setup)}</div></div>`;
+      }).join("");
+      return `<div class="rb-nat"><h3>${esc(NATIONS[nat].name)}</h3>${items}<p class="rb-re"><b>Reinforcements:</b><br>${units(NATDATA[nat].reinforcements)}</p></div>`;
+    }).join("");
+    const marks = ["fp", "sh"].flatMap((side) => BY_NATION[side].map((nm, i) => { const r = byName(nm);
+      return `<g><rect x="${r.x - 20}" y="${r.y - 60}" width="40" height="40" fill="${side === "fp" ? "#1d4f9c" : "#c4251c"}" stroke="#fff" stroke-width="3"/><text x="${r.x}" y="${r.y - 40}" fill="#fff" font-family="Georgia, serif" font-weight="700" font-size="27" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`; })).join("");
+    if (spread) {
+      // two A4 portrait pages like rulebook pp. 16-17: each page holds one side's list and half of the board
+      const half = (x0) => `<svg class="rb-board" viewBox="${x0} 0 ${BW / 2} ${BH}">${IMG}${marks}</svg>`;
+      const foot = (n) => `<p class="sheet-foot">War of the Ring Clarity Kit · Army setup in the kit's order · page ${n} of 2 · print both pages and lay them side by side · board art © Ares Games</p>`;
+      $("#print").innerHTML = `<section class="sheet a4p rb rbs"><div class="rb-panel"><div class="rb-band">Army Setup · Free Peoples</div>
+          <div class="rb-body"><div class="rb-col fp">${col("fp")}</div>${half(0)}</div></div>${foot(1)}</section>
+        <section class="sheet a4p rb rbs"><div class="rb-panel"><div class="rb-band right">Shadow · Army Setup</div>
+          <div class="rb-body sh">${half(BW / 2)}<div class="rb-col sh">${col("sh")}</div></div></div>${foot(2)}</section>`;
+      await document.fonts?.ready;
+      await new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = "img/board.jpg"; });
+      return ready();
+    }
+    $("#print").innerHTML = `<section class="sheet a4l rb"><div class="rb-panel">
+      <div class="rb-band">Army Setup</div>
+      <div class="rb-body"><div class="rb-col fp">${col("fp")}</div>
+        <svg class="rb-board" viewBox="0 0 ${BW} ${BH}">${IMG}${marks}</svg>
+        <div class="rb-col sh">${col("sh")}</div></div></div>
+      <p class="sheet-foot">War of the Ring Clarity Kit · Army setup in the kit's order (blue: Free Peoples, red: Shadow) · board art © Ares Games</p></section>`;
+    await document.fonts?.ready;
+    await new Promise((r) => { const im = new Image(); im.onload = im.onerror = r; im.src = "img/board.jpg"; });
+    ready();
+  }
+
   /* ================================================================ boot */
   async function boot() {
     const [cards, regions, wording, dice] = await Promise.all(["data/cards.json", "data/regions.json", "data/wording.json", "data/dice_icons.json"].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
     CARDS = cards; REG = regions.regions; WORD = wording; NATDATA = regions.nations; DICE = dice;
     for (const r of REG) { REGBY[fold(r.name)] = r; REGID[r.id] = r; }
     buildTokenizer();
-    for (const c of CARDS) { const f = new Set(); [...c.lines, ...(c.combat?.lines || [])].forEach(([, t]) => tokenize(t, f)); c._places = f; }
+    for (const c of CARDS) { const f = new Set(); [...c.lines, ...(c.combat?.lines || [])].forEach(([, t]) => tokenize(t, f)); for (const id of impliedPlaces(c.lines)) f.add(id); c._places = f; }
+    if (MODE === "print-cards") return printCards();
+    if (MODE.startsWith("print-setup")) return printSetup(MODE === "print-setup" ? "paths" : MODE.slice("print-setup-".length));
     initMap(); initSetup(); initPT(); initNations();
     window.addEventListener("hashchange", showTab);
     showTab();
