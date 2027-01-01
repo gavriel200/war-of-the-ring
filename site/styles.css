@@ -693,3 +693,16 @@ a.fixlink:hover { text-decoration: underline; }
 .wc.new.dv-text .split { color: var(--ink2); }
 /* nothing */
 .wc.new.dv-none .split { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
+
+/* ---- more battle-half styles ---- */
+.wc.new.cbs-dark .cb { background: rgb(0 0 0 / .14); }
+.wc.new.cbs-solid .cb { background: var(--grain), linear-gradient(180deg, var(--frame2), var(--frame)); color: #fff; }
+.wc.new.cbs-solid .cb .cbt, .wc.new.cbs-solid .cb .lead { color: #fff; }
+.wc.new.cbs-solid .cb .req { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); }
+.wc.new.cbs-solid .cb .tk-place, .wc.new.cbs-solid .cb .tk-nat, .wc.new.cbs-solid .cb .tk-who, .wc.new.cbs-solid .cb .tk-dt, .wc.new.cbs-solid .cb .tk-die { color: #1b1712; }
+.wc.new.cbs-solid .cb .tk-dt .dti, .wc.new.cbs-solid .cb .tk-die { color: #fff; }
+.wc.new.cbs-fade .cb { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--frame) 22%, transparent) 45%); }
+.wc.new.cbs-box .cb { background: rgb(255 255 255 / .22); margin: .6cqw 3cqw 1.2cqw; border: .35cqw solid var(--rule); border-radius: 1.6cqw; padding-left: 2.6cqw; padding-right: 2.6cqw; }
+.wc.new.cbs-parch .cb { background: var(--grain), linear-gradient(180deg, var(--c-parch), var(--c-parch-2)); color: var(--c-ink); }
+.wc.new.cbs-stripe .cb { background: none; border-left: 1.4cqw solid var(--frame); margin-left: 3cqw; padding-left: 2.4cqw; }
+.wc.new.cbs-gold .cb { background: rgb(255 255 255 / .1); margin: .6cqw 3cqw 1.2cqw; border: .5cqw double var(--c-gold); border-width: .9cqw; border-radius: 1cqw; padding-left: 2.6cqw; padding-right: 2.6cqw; }

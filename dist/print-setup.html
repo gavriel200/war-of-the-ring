@@ -702,6 +702,19 @@ a.fixlink:hover { text-decoration: underline; }
 /* nothing */
 .wc.new.dv-none .split { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
 
+/* ---- more battle-half styles ---- */
+.wc.new.cbs-dark .cb { background: rgb(0 0 0 / .14); }
+.wc.new.cbs-solid .cb { background: var(--grain), linear-gradient(180deg, var(--frame2), var(--frame)); color: #fff; }
+.wc.new.cbs-solid .cb .cbt, .wc.new.cbs-solid .cb .lead { color: #fff; }
+.wc.new.cbs-solid .cb .req { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .35); }
+.wc.new.cbs-solid .cb .tk-place, .wc.new.cbs-solid .cb .tk-nat, .wc.new.cbs-solid .cb .tk-who, .wc.new.cbs-solid .cb .tk-dt, .wc.new.cbs-solid .cb .tk-die { color: #1b1712; }
+.wc.new.cbs-solid .cb .tk-dt .dti, .wc.new.cbs-solid .cb .tk-die { color: #fff; }
+.wc.new.cbs-fade .cb { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--frame) 22%, transparent) 45%); }
+.wc.new.cbs-box .cb { background: rgb(255 255 255 / .22); margin: .6cqw 3cqw 1.2cqw; border: .35cqw solid var(--rule); border-radius: 1.6cqw; padding-left: 2.6cqw; padding-right: 2.6cqw; }
+.wc.new.cbs-parch .cb { background: var(--grain), linear-gradient(180deg, var(--c-parch), var(--c-parch-2)); color: var(--c-ink); }
+.wc.new.cbs-stripe .cb { background: none; border-left: 1.4cqw solid var(--frame); margin-left: 3cqw; padding-left: 2.4cqw; }
+.wc.new.cbs-gold .cb { background: rgb(255 255 255 / .1); margin: .6cqw 3cqw 1.2cqw; border: .5cqw double var(--c-gold); border-width: .9cqw; border-radius: 1cqw; padding-left: 2.6cqw; padding-right: 2.6cqw; }
+
 @page { size: A4 landscape; margin: 0; }
 </style>
 </head>
@@ -801,7 +814,7 @@ a.fixlink:hover { text-decoration: underline; }
     ["steps", "Step markers", [["roman", "I II III"], ["num", "1 2 3"], ["dot", "Bullets"], ["none", "None"]]],
     ["title", "Title", [["center", "Centred"], ["left", "Left"]]],
     ["req", "“Requires” style", [["box", "Box"], ["line", "Rule under"], ["plain", "Plain"]]],
-    ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"]]],
+    ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"], ["dark", "Darker"], ["solid", "Faction colour"], ["fade", "Fade in"], ["box", "Framed box"], ["parch", "Parchment"], ["stripe", "Side stripe"], ["gold", "Gold border"]]],
     ["initpos", "Initiative", [["corner", "Bottom-left"], ["badge", "Badge by title"]]],
     ["corners", "Corners", [["round", "Rounded"], ["square", "Square"]]],
     ["divider", "Battle divider", [["auto", "Design default"], ["thin", "Thin line"], ["thick", "Thick bar"], ["double", "Double gold"], ["orb", "Medallion"], ["orbleft", "Medallion by title"], ["band", "Banner"], ["text", "“Or in battle”"], ["none", "None"]]],

@@ -91,7 +91,7 @@
     ["steps", "Step markers", [["roman", "I II III"], ["num", "1 2 3"], ["dot", "Bullets"], ["none", "None"]]],
     ["title", "Title", [["center", "Centred"], ["left", "Left"]]],
     ["req", "“Requires” style", [["box", "Box"], ["line", "Rule under"], ["plain", "Plain"]]],
-    ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"]]],
+    ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"], ["dark", "Darker"], ["solid", "Faction colour"], ["fade", "Fade in"], ["box", "Framed box"], ["parch", "Parchment"], ["stripe", "Side stripe"], ["gold", "Gold border"]]],
     ["initpos", "Initiative", [["corner", "Bottom-left"], ["badge", "Badge by title"]]],
     ["corners", "Corners", [["round", "Rounded"], ["square", "Square"]]],
     ["divider", "Battle divider", [["auto", "Design default"], ["thin", "Thin line"], ["thick", "Thick bar"], ["double", "Double gold"], ["orb", "Medallion"], ["orbleft", "Medallion by title"], ["band", "Banner"], ["text", "“Or in battle”"], ["none", "None"]]],
