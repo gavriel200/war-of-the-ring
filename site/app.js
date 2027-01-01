@@ -74,7 +74,7 @@
   let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
   const gal = { show: "new", q: "", filt: new Set(), list: [] };
   const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
-  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "crop", shade: "medium", grid: "off", natic: "on", steps: "roman", title: "center", req: "box", combat: "tint", initpos: "corner", corners: "round", dfaces: "die" }, store.get("wotr-cardstyle", {}));
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "map", shade: "medium", grid: "off", natic: "on", steps: "roman", title: "center", req: "box", combat: "tint", initpos: "corner", corners: "round", divider: "auto", dfaces: "die" }, store.get("wotr-cardstyle2", {}));
   // a print page takes its card style from the link (?design=parch&inset=map...), so it prints what the person chose
   if (MODE === "print-cards") { const q = new URLSearchParams(location.search); for (const k of Object.keys(CS)) if (q.has(k)) CS[k] = q.get(k); }
   if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
@@ -94,8 +94,9 @@
     ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"]]],
     ["initpos", "Initiative", [["corner", "Bottom-left"], ["badge", "Badge by title"]]],
     ["corners", "Corners", [["round", "Rounded"], ["square", "Square"]]],
+    ["divider", "Battle divider", [["auto", "Design default"], ["thin", "Thin line"], ["thick", "Thick bar"], ["double", "Double gold"], ["orb", "Medallion"], ["orbleft", "Medallion by title"], ["band", "Banner"], ["text", "“Or in battle”"], ["none", "None"]]],
   ];
-  const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces} ni-${CS.natic} st-${CS.steps} tt-${CS.title} rq-${CS.req} cbs-${CS.combat} ip-${CS.initpos} co-${CS.corners}`;
+  const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces} ni-${CS.natic} st-${CS.steps} tt-${CS.title} rq-${CS.req} cbs-${CS.combat} ip-${CS.initpos} co-${CS.corners} dv-${CS.divider}${CS.divider === "auto" ? "" : " dvx"}`;
 
   /* ================================================================ text */
   let TOKRE = null, PLACE_ALIASES = {}, TOKSIDE = "fp"; // TOKSIDE: whose dice icons to draw in the card being rendered
@@ -399,8 +400,8 @@
     const html = `<div class="wc new ${styleCls(design)} ${sd}"><div class="face">
       <div class="hd"><span class="orb" title="Play with an Event die">${die(sd, "event")}</span><div><div class="tt">${esc(c.title)}</div></div><span class="orb" title="Or with a ${esc(c.type)} die">${die(sd, typeKey(c))}</span></div>
       <div class="ev fit">${evh}</div>
-      <div class="split">or in battle</div>
-      <div class="cb fit"><div class="cbt"><span>${esc(cb.title)}</span><b class="initb" title="Initiative">${init}</b></div>${cbh}</div>
+      <div class="split"><span class="stx">or in battle</span><span class="sorb">${die(sd, "character")}</span></div>
+      <div class="cb fit"><div class="cbt"><span class="cbo">${die(sd, "character")}</span><span>${esc(cb.title)}</span><b class="initb" title="Initiative">${init}</b></div>${cbh}</div>
       <div class="ft"><span>${init}</span><span>${c.n}/${deckSize(c)}</span></div>
     </div></div>`;
     return { html, found, edits: ev.edits + cs.edits, ev, cs, stg, hand: !!w, tile };
@@ -480,7 +481,7 @@
     renderStyleOpts();
     $("#styleopts").addEventListener("click", (e) => {
       const b = e.target.closest("[data-sk]"); if (!b) return;
-      CS[b.dataset.sk] = b.dataset.sv; store.set("wotr-cardstyle", CS);
+      CS[b.dataset.sk] = b.dataset.sv; store.set("wotr-cardstyle2", CS);
       renderStyleOpts(); renderGallery(); if (!$("#zoom").hidden) renderZoom();
     });
     $("#filters").addEventListener("click", (e) => {
@@ -506,7 +507,7 @@
     $("#pair").addEventListener("input", (e) => { if (e.target.id === "cut") $(".swipe").style.setProperty("--cut", e.target.value + "%"); });
     $("#pair").addEventListener("click", (e) => {
       const b = e.target.closest("[data-use]"); if (!b) return;
-      CS.design = b.dataset.use; store.set("wotr-cardstyle", CS); renderStyleOpts(); renderGallery(); renderZoom();
+      CS.design = b.dataset.use; store.set("wotr-cardstyle2", CS); renderStyleOpts(); renderGallery(); renderZoom();
     });
     $("#notes").addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) { closeZoom(); location.hash = "map"; setTimeout(() => showRegion(b.dataset.goto, true), 60); } });
     document.addEventListener("keydown", (e) => {

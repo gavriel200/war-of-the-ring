@@ -657,3 +657,39 @@ a.fixlink:hover { text-decoration: underline; }
 
 .print-hint { max-width: 210mm; margin: 8mm auto 0; padding: 4mm 5mm; background: #fff7dc; border: .4mm solid #c8a45a; border-radius: 2mm; font: 10.5pt/1.45 var(--f-ui); color: #2a2118; }
 @media print { .print-hint { display: none; } }
+
+/* ---- battle divider options (the line between the event half and the battle half) ---- */
+.split .sorb, .cbt .cbo { display: none; }
+.wc.new.dvx .split { visibility: visible; height: auto; overflow: visible; padding: .9cqw 4cqw; margin: 0; background: none; color: var(--ink2); position: relative; }
+.wc.new.dvx .cb { border-top: 0; }
+/* thin line across */
+.wc.new.dv-thin .split .stx { display: none; }
+.wc.new.dv-thin .split::after { display: none; }
+.wc.new.dv-thin .split::before { opacity: .55; height: .35cqw; }
+/* thick bar in the faction colour, full width */
+.wc.new.dv-thick .split { padding: 0; height: 1.6cqw; background: linear-gradient(90deg, var(--frame), var(--frame2), var(--frame)); box-shadow: 0 .3cqw .6cqw rgb(0 0 0 / .25); }
+.wc.new.dv-thick .split .stx, .wc.new.dv-thick .split::before, .wc.new.dv-thick .split::after { display: none; }
+/* double gold rule */
+.wc.new.dv-double .split { padding: 0; margin: .6cqw 3cqw; height: 1.5cqw; border-top: .4cqw solid var(--c-gold); border-bottom: .4cqw solid var(--c-gold); }
+.wc.new.dv-double .split .stx, .wc.new.dv-double .split::before, .wc.new.dv-double .split::after { display: none; }
+/* medallion in the middle of the line, like the round battle medallion on the printed card */
+.wc.new.dv-orb .split { padding: .6cqw 4cqw; }
+.wc.new.dv-orb .split .stx { display: none; }
+.wc.new.dv-orb .split::before, .wc.new.dv-orb .split::after { opacity: .6; height: .4cqw; }
+.wc.new.dv-orb .split .sorb, .wc.new.dv-orbleft .cbt .cbo { display: grid; place-items: center; flex: none; width: 8.4cqw; height: 8.4cqw; border-radius: 50%; color: #1d1d1d;
+  background: radial-gradient(circle at 36% 30%, #ffffff, #dfe9ec 45%, #8fa9b3 100%); box-shadow: 0 0 0 .5cqw rgb(255 255 255 / .55), 0 .4cqw .8cqw rgb(0 0 0 / .35); }
+.wc.new.sh.dv-orb .split .sorb, .wc.new.sh.dv-orbleft .cbt .cbo { background: radial-gradient(circle at 36% 30%, #fff5ec, #edc9b0 45%, #a8583a 100%); }
+.wc.new.dv-orb .split .sorb svg, .wc.new.dv-orbleft .cbt .cbo svg { width: 60%; height: 60%; }
+/* medallion beside the battle title (printed-card placement), thin line above */
+.wc.new.dv-orbleft .split .stx, .wc.new.dv-orbleft .split::after { display: none; }
+.wc.new.dv-orbleft .split::before { opacity: .55; height: .35cqw; }
+.wc.new.dv-orbleft .cbt { justify-content: flex-start; }
+.wc.new.dv-orbleft .cbt .cbo { width: 7.2cqw; height: 7.2cqw; }
+.wc.new.dv-orbleft .cbt .initb { margin-left: auto; }
+/* faction banner with the words */
+.wc.new.dv-band .split { background: var(--frame); color: #fff; padding: 1cqw 4cqw; }
+.wc.new.dv-band .split::before, .wc.new.dv-band .split::after { opacity: .5; }
+/* words on a rule */
+.wc.new.dv-text .split { color: var(--ink2); }
+/* nothing */
+.wc.new.dv-none .split { visibility: hidden; height: 0; padding: 0; overflow: hidden; }
