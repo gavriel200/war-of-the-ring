@@ -74,7 +74,7 @@
   let CARDS = [], REG = [], REGBY = {}, REGID = {}, WORD = {}, NATDATA = {};
   const gal = { show: "new", q: "", filt: new Set(), list: [] };
   const zm = { id: null, mode: FINAL ? "new" : "side", wording: "plain", actual: false };
-  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "map", shade: "medium", grid: "off", natic: "on", steps: "roman", title: "center", req: "box", combat: "tint", initpos: "corner", corners: "round", divider: "auto", dfaces: "die" }, store.get("wotr-cardstyle2", {}));
+  const CS = Object.assign({ design: "faithful", dice: "plus", names: "tint", places: "tint", inset: "map", shade: "medium", grid: "off", natic: "on", steps: "roman", title: "center", req: "box", combat: "tint", initpos: "corner", corners: "round", divider: "auto", clayout: "header", cportrait: "mini", cstats: "strip", cact: "line", cabil: "caps", cparts: "sections", dfaces: "die" }, store.get("wotr-cardstyle2", {}));
   // a print page takes its card style from the link (?design=parch&inset=map...), so it prints what the person chose
   if (MODE === "print-cards") { const q = new URLSearchParams(location.search); for (const k of Object.keys(CS)) if (q.has(k)) CS[k] = q.get(k); }
   if (CS.names === "icon") CS.names = "tint"; // the icon option was removed
@@ -94,6 +94,12 @@
     ["combat", "Battle half", [["tint", "Tinted"], ["band", "Faction tint"], ["plain", "Plain"], ["dark", "Darker"], ["solid", "Faction colour"], ["fade", "Fade in"], ["box", "Framed box"], ["parch", "Parchment"], ["stripe", "Side stripe"], ["gold", "Gold border"]]],
     ["initpos", "Initiative", [["corner", "Bottom-left"], ["badge", "Badge by title"]]],
     ["corners", "Corners", [["round", "Rounded"], ["square", "Square"]]],
+    ["clayout", "Companions & Minions: layout", [["header", "Portrait by title"], ["hero", "Big portrait"], ["side", "Side column (like printed)"]]],
+    ["cportrait", "Companions & Minions: portrait", [["mini", "Miniature"], ["art", "Card art where printed"], ["none", "None"]]],
+    ["cstats", "Companions & Minions: stats", [["strip", "Number strip"], ["medals", "Card medallions"], ["text", "One line"]]],
+    ["cact", "Companions & Minions: nation", [["line", "Line under stats"], ["corner", "Corner badge"], ["off", "Off"]]],
+    ["cparts", "Companions & Minions: parts", [["sections", "Labelled sections"], ["list", "One list"]]],
+    ["cabil", "Companions & Minions: abilities", [["caps", "Heading"], ["inline", "Run-in bold"], ["boxed", "Boxed"]]],
     ["divider", "Battle divider", [["auto", "Design default"], ["thin", "Thin line"], ["thick", "Thick bar"], ["double", "Double gold"], ["orb", "Medallion"], ["orbleft", "Medallion by title"], ["band", "Banner"], ["text", "“Or in battle”"], ["none", "None"]]],
   ];
   const styleCls = (design = CS.design) => `v-${design} td-${CS.dice} tn-${CS.names} tp-${CS.places} df-${CS.dfaces} ni-${CS.natic} st-${CS.steps} tt-${CS.title} rq-${CS.req} cbs-${CS.combat} ip-${CS.initpos} co-${CS.corners} dv-${CS.divider}${CS.divider === "auto" ? "" : " dvx"}`;
@@ -349,35 +355,74 @@
     return `<div class="inset">${crop}</div>`;
   }
 
+  /* ---- Companion and Minion cards: layout, portrait, stats, activation and ability styles are options ---- */
+  const ART = { "Gandalf the Grey": "gandalf-grey", "Gandalf the White": "gandalf-white", "The Witch-king": "witchking" };
+  const SLBL = { level: "Level", lead: "Leadership", die: "Action die" };
+  function renderChar(c, plain, design, sd, found, T) {
+    const stats = (c.stats || "").split(",").map((x) => x.trim()).filter(Boolean).map((x) => {
+      const m = x.match(/^(Level|Leadership)\s+(\S+)$/);
+      return m ? { k: m[1] === "Level" ? "level" : "lead", v: m[2] } : /Action Die/.test(x) ? { k: "die", v: "+1" } : null;
+    }).filter(Boolean);
+    const layout = CS.clayout, smode = layout === "side" ? "column" : CS.cstats;
+    // the printed portraits are tiny (about 35 px), so the big-portrait layout always uses the miniature
+    const src = CS.cportrait === "art" && ART[c.title] && layout !== "hero" ? `img/portrait/${ART[c.title]}.png` : `img/fig/${PORTRAIT[c.title]}.png`;
+    const isArt = src.includes("/portrait/");
+    const portrait = CS.cportrait === "none" ? "" : `<img class="portrait ${isArt ? "art" : "mini"}" src="${src}" alt="">`;
+    const medal = (st) => `<span class="md"><img src="img/cardicon/${st.k}-${sd}.png" alt=""><b>${esc(st.v)}</b><small>${SLBL[st.k]}</small></span>`;
+    let statsHtml = "";
+    if (stats.length) {
+      if (smode === "strip") statsHtml = `<div class="stats">${stats.map((st) => `<div class="stat"><b>${esc(st.v)}</b><small>${st.k === "die" ? "Action die" : SLBL[st.k]}</small></div>`).join("")}</div>`;
+      else if (smode === "medals") statsHtml = `<div class="cmed">${stats.map(medal).join("")}</div>`;
+      else if (smode === "column") statsHtml = `<div class="cmed vert">${stats.map(medal).join("")}</div>`;
+      else statsHtml = `<p class="ctext">${stats.map((st) => st.k === "die" ? "+1 Action die" : `${SLBL[st.k]} <b>${esc(st.v)}</b>`).join(" · ")}</p>`;
+    }
+    const natTok = (n) => `<span class="tk-nat" style="--nc:${nColor(n)}"><span class="ni">${svg(NI[n])}</span>${esc(NATIONS[n].name)}</span>`;
+    const act = ACTIVATES[c.title];
+    let actHtml = "";
+    if (CS.cact === "line") {
+      if (act === "any") actHtml = `Activates <span class="tk-nat any" style="--nc:var(--rfp-frame-2)"><span class="ni wotw">${die("fp", "special")}</span>any Free Peoples nation</span>`;
+      else if (act) actHtml = `${c.faction === "fp" ? "Activates" : "Belongs to"} ${natTok(act)}`;
+      else actHtml = "Activates no nation";
+      actHtml = `<div class="activates">${actHtml}</div>`;
+    } else if (CS.cact === "corner" && act) {
+      const badge = act === "any" ? `<img src="img/cardicon/nation-fp.png" alt="">` : act === "sauron" ? `<img src="img/cardicon/nation-sh.png" alt="">`
+        : `<span class="nbadge" style="background:${nColor(act)};color:${inkOn(act)}">${svg(NI[act])}</span>`;
+      actHtml = `<div class="cact" title="${act === "any" ? "Activates any Free Peoples nation" : (c.faction === "fp" ? "Activates " : "Belongs to ") + NATIONS[act].name}">${badge}<small>${act === "any" ? "Any nation" : NATIONS[act].short}</small></div>`;
+    }
+    // the printed card's parts (rulebook p.25): condition to play, abilities as Guide, other special abilities
+    const parts = { play: [], guide: [], abil: [] };
+    let named = false;
+    for (const [, t] of c.lines) {
+      const txt = plain ? reword(t).text : t;
+      const m = txt.match(/^([A-Z][\w' -]{2,40}?[.!]) (.*)$/);
+      if (m) named = true;
+      const name = m ? m[1].replace(/\.$/, "") : null;
+      const gi = name === "Guide" ? `<img class="gi" src="img/cardicon/guide.png" alt="">` : "";
+      const html = !m ? `<p class="abil">${T(txt)}</p>` : name === "Guide" && CS.cparts === "sections" ? `<p class="abil">${gi}${T(m[2])}</p>` : CS.cabil === "inline" ? `<p class="abil">${gi}<b class="runin">${esc(m[1])}</b> ${T(m[2])}</p>` : `<p class="abil">${gi}<span class="lead">${esc(name)}</span>${T(m[2])}</p>`;
+      (name === "Guide" ? parts.guide : !named ? parts.play : parts.abil).push(html);
+    }
+    const SEC = { play: "Bring into play", guide: "As Guide of the Fellowship", abil: "Abilities" };
+    const ab = CS.cparts === "sections"
+      ? Object.entries(parts).filter(([, v]) => v.length).map(([k, v]) => `<div class="cpart cp-${k}"><span class="cph">${SEC[k]}</span>${v.join("")}</div>`).join("")
+      : [...parts.play, ...parts.guide, ...parts.abil].join("");
+    const pl = [...new Set([...found, ...impliedPlaces(c.lines)])];
+    const inset = pl.length && CS.inset !== "off" ? locator(pl) : "";
+    const no = `<span class="cno">${c.n}/${deckSize(c)}</span>`;
+    const title = `<div><div class="tt">${esc(c.title)}</div><div class="tl">${esc(c.subtitle)}</div></div>`;
+    const cls = `wc new ${styleCls(design)} ${sd} cl-${layout} ca-${CS.cabil} cn-${CS.cact}`;
+    let body;
+    if (layout === "hero") body = `<div class="face char" style="grid-template-rows:auto auto auto auto minmax(0,1fr)"><div class="hero">${portrait}${no}</div><div class="hd">${title}</div>${statsHtml}${actHtml}<div class="ev fit">${ab}${inset}</div></div>`;
+    else if (layout === "side") body = `<div class="face char" style="grid-template-rows:auto minmax(0,1fr)"><div class="hd">${portrait}${title}${no}</div><div class="sbody"><div class="ev fit">${ab}${inset}</div><div class="scol">${statsHtml}${CS.cact === "line" ? "" : actHtml}</div></div>${CS.cact === "line" ? actHtml.replace('class="activates"', 'class="activates foot"') : ""}</div>`;
+    else body = `<div class="face char" style="grid-template-rows:auto auto auto minmax(0,1fr)"><div class="hd">${portrait}${title}${no}</div>${statsHtml}${CS.cact === "corner" ? "" : actHtml}<div class="ev fit">${ab}${inset}</div>${CS.cact === "corner" ? actHtml : ""}</div>`;
+    return { html: `<div class="${cls}">${body}</div>`, found, edits: 0, hand: false };
+  }
+
   function renderNew(c, plain, design = CS.design) {
     const found = new Set();
     const T = (s) => tokenize(s, found);
     const sd = sideCls(c);
     TOKSIDE = sd;
-    if (c.deck === "character_card") {
-      const stats = (c.stats || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
-        const m = s.match(/^(Level|Leadership)\s+(\S+)$/);
-        if (m) return `<div class="stat"><b>${esc(m[2])}</b><small>${m[1]}</small></div>`;
-        return /Action Die/.test(s) ? `<div class="stat"><b>+1</b><small>Action die</small></div>` : "";
-      }).join("");
-      // same look as a nation named in the text: soft nation-colour highlight + black icon
-      const natTok = (n) => `<span class="tk-nat" style="--nc:${nColor(n)}"><span class="ni">${svg(NI[n])}</span>${esc(NATIONS[n].name)}</span>`;
-      const act = ACTIVATES[c.title];
-      let actHtml;
-      if (act === "any") actHtml = `Activates <span class="tk-nat any" style="--nc:var(--rfp-frame-2)"><span class="ni wotw">${die("fp", "special")}</span>any Free Peoples nation</span>`;
-      else if (act) actHtml = `${c.faction === "fp" ? "Activates" : "Belongs to"} ${natTok(act)}`;
-      else actHtml = `Activates no nation`;
-      const ab = c.lines.map(([, t]) => {
-        const txt = plain ? reword(t).text : t;
-        const m = txt.match(/^([A-Z][\w' !-]{2,40}?)\. (.*)$/);
-        return m ? `<p class="abil"><span class="lead">${esc(m[1])}</span>${T(m[2])}</p>` : `<p class="abil">${T(txt)}</p>`;
-      }).join("");
-      return { html: `<div class="wc new ${styleCls(design)} ${sd}"><div class="face char">
-        <div class="hd"><img class="portrait" src="img/fig/${PORTRAIT[c.title]}.png" alt=""><div><div class="tt">${esc(c.title)}</div><div class="tl">${esc(c.subtitle)}</div></div><span class="cno" style="font:700 2.6cqw var(--f-display);color:var(--ink2);align-self:start">${c.n}/${deckSize(c)}</span></div>
-        <div class="stats">${stats}</div>
-        <div class="activates">${actHtml}</div>
-        <div class="ev fit" style="padding-bottom:4.5cqw">${ab}${(() => { const pl = [...new Set([...found, ...impliedPlaces(c.lines)])]; return pl.length && CS.inset !== "off" ? locator(pl) : ""; })()}</div></div></div>`, found, edits: 0, hand: false };
-    }
+    if (c.deck === "character_card") return renderChar(c, plain, design, sd, found, T);
     const w = plain && WORD[c.id];
     const ev = structure(c.lines, plain);
     if (w) { ev.pre = w.pre ?? ev.pre; ev.steps = w.steps ?? (w.while || w.end ? [] : ev.steps); ev.whl = w.while ?? ev.whl; ev.end = w.end ?? ev.end; if (w.while || w.end) ev.table = true; }

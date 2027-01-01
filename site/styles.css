@@ -706,3 +706,54 @@ a.fixlink:hover { text-decoration: underline; }
 .wc.new.cbs-parch .cb { background: var(--grain), linear-gradient(180deg, var(--c-parch), var(--c-parch-2)); color: var(--c-ink); }
 .wc.new.cbs-stripe .cb { background: none; border-left: 1.4cqw solid var(--frame); margin-left: 3cqw; padding-left: 2.4cqw; }
 .wc.new.cbs-gold .cb { background: rgb(255 255 255 / .1); margin: .6cqw 3cqw 1.2cqw; border: .5cqw double var(--c-gold); border-width: .9cqw; border-radius: 1cqw; padding-left: 2.6cqw; padding-right: 2.6cqw; }
+
+/* ---- Companion / Minion card options ---- */
+.face.char .cno { font: 700 2.6cqw var(--f-display); color: var(--ink2); align-self: start; }
+.portrait.art { object-fit: cover; }
+.cl-header .hd { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* big portrait across the top */
+.cl-hero .hero { position: relative; height: 30cqw; margin: 2.4cqw 2.4cqw 0; border-radius: 1.6cqw; overflow: hidden; display: grid; place-items: end center;
+  background: radial-gradient(90% 100% at 50% 100%, rgb(255 255 255 / .45), transparent 70%), linear-gradient(180deg, var(--frame2), var(--frame)); box-shadow: inset 0 0 0 .4cqw rgb(0 0 0 / .2); }
+.cl-hero .hero .portrait { width: auto; height: 27cqw; border-radius: 0; box-shadow: none; background: none; object-fit: contain; filter: drop-shadow(0 1cqw 1cqw rgb(0 0 0 / .45)); }
+.cl-hero .hero .portrait.art { width: 100%; height: 100%; object-fit: cover; filter: none; }
+.cl-hero .hero .cno { position: absolute; top: 1.4cqw; right: 2cqw; color: #fff; }
+.cl-hero .hd { grid-template-columns: minmax(0, 1fr); padding-top: 1.6cqw; }
+/* side column like the printed card: text left, medallions down the right */
+.cl-side .hd { grid-template-columns: auto minmax(0, 1fr) auto; }
+.sbody { display: grid; grid-template-columns: minmax(0, 1fr) 15cqw; min-height: 0; }
+.sbody .ev { padding-right: 2cqw; }
+.scol { display: flex; flex-direction: column; align-items: center; gap: 2cqw; padding: 1cqw 2cqw 3cqw 0; border-left: .3cqw solid var(--rule); }
+.scol .cact { margin-top: auto; position: static; }
+.activates.foot { padding-bottom: 3cqw; }
+/* real medallions */
+.cmed { display: flex; justify-content: center; gap: 4cqw; padding: .6cqw 5cqw 1.4cqw; }
+.cmed .md { display: grid; justify-items: center; gap: .2cqw; }
+.cmed .md img { width: 9.4cqw; height: 9.4cqw; filter: drop-shadow(0 .3cqw .5cqw rgb(0 0 0 / .35)); }
+.cmed .md b { font: 700 5.6cqw/1 var(--f-display); color: #e7c23a; text-shadow: 0 .25cqw 0 #5a3c00, 0 0 .6cqw rgb(0 0 0 / .4); margin-top: -1cqw; }
+.cmed .md small { font: 600 1.9cqw var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.cmed.vert { flex-direction: column; gap: 2.4cqw; padding: 0; }
+.ctext { text-align: center; font: 600 3.6cqw var(--f-book); color: var(--ink2); padding: 0 5cqw 1.6cqw; margin: 0; }
+.ctext b { font-family: var(--f-display); color: var(--acc); }
+/* nation corner badge (bottom-right, as on the printed card) */
+.face.char > .cact { position: absolute; right: 3cqw; bottom: 3cqw; }
+.cact { display: grid; justify-items: center; gap: .4cqw; }
+.cact img, .cact .nbadge { width: 10cqw; height: 10cqw; filter: drop-shadow(0 .3cqw .5cqw rgb(0 0 0 / .35)); }
+.cact .nbadge { display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.cact .nbadge svg { width: 52%; height: 52%; }
+.cact small { font: 600 1.8cqw var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+/* ability styles */
+.abil .gi { width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-right: .25em; }
+.ca-caps .abil .gi { float: left; margin: .05em .35em 0 0; }
+.runin { font-family: var(--f-display); font-size: .86em; letter-spacing: .03em; color: var(--acc2); }
+.ca-boxed .abil { background: rgb(255 255 255 / .2); border-radius: 1.2cqw; padding: 1.2cqw 1.8cqw; }
+.face.char .ev { gap: 1.4cqw; }
+
+/* the printed card's parts: bring into play / as Guide / abilities */
+.cpart { display: grid; gap: 1.2cqw; }
+.cph { display: flex; align-items: center; gap: 1.4cqw; font: 700 2.1cqw var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.cph::after { content: ""; flex: 1; height: .3cqw; background: var(--rule); }
+.cp-play { background: rgb(255 255 255 / .22); border-radius: 1.2cqw; padding: 1.2cqw 1.8cqw; font-style: italic; }
+.cp-guide .cph { color: var(--acc2); }
+.face.char .ev { gap: 2cqw; }
+.cn-corner:not(.cl-side) .face.char .ev { padding-bottom: 15cqw !important; }
+.cp-guide .abil .gi { float: left; width: 1.3em; height: 1.3em; margin: .05em .4em 0 0; }

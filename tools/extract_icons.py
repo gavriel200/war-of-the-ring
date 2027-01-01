@@ -6,6 +6,8 @@ Writes: site/data/dice_icons.json   Action-die icons (p.19) as SVG path data, co
         site/img/fig/*.png          photos of every miniature type (p.7), transparent background
         site/img/counter/*.png      Nation Political counters, front (active) and back (passive) (p.35)
         site/img/tile/*.png         Hunt tiles (p.6)
+        site/img/cardicon/*.png     character-card medallions: Level, Leadership, +1 die, Guide, nation symbol (p.25)
+        site/img/portrait/*.png     the small portraits printed on those three sample cards
 """
 import io
 import json
@@ -108,6 +110,35 @@ def dice_icons(doc):
     return icons
 
 
+# p.25 sample character cards (xref: Gandalf the Grey, Gandalf the White, the Witch-king), 220 x 408 px each.
+# The card text is vector, so these images are the bare frames with their medallions.
+CHAR_CARDS = {783: "gandalf-grey", 786: "gandalf-white", 789: "witchking"}
+# name: (card, centre x, centre y, radius, shape)
+CARD_ICONS = {
+    "level-fp": ("gandalf-grey", 183, 68, 17, "circle"), "lead-fp": ("gandalf-grey", 183, 124, 17, "circle"),
+    "guide": ("gandalf-grey", 38, 113, 17, "circle"), "nation-fp": ("gandalf-grey", 178, 361, 24, "diamond"),
+    "die-fp": ("gandalf-white", 183, 183, 17, "circle"),
+    "level-sh": ("witchking", 180, 69, 22, "diamond"), "lead-sh": ("witchking", 182, 128, 22, "diamond"),
+    "die-sh": ("witchking", 182, 186, 22, "diamond"), "nation-sh": ("witchking", 173, 361, 24, "diamond"),
+}
+PORTRAITS = {"gandalf-grey": ("gandalf-grey", 41, 38, 17, "circle"), "gandalf-white": ("gandalf-white", 41, 38, 17, "circle"),
+             "witchking": ("witchking", 40, 38, 20, "diamond")}
+
+
+def masked(im, x, y, r, shape, scale=4):
+    from PIL import ImageDraw
+    cr = im.crop((x - r, y - r, x + r, y + r)).resize((2 * r * scale, 2 * r * scale), Image.LANCZOS).convert("RGBA")
+    m = Image.new("L", cr.size, 0)
+    d = ImageDraw.Draw(m)
+    n = cr.size[0]
+    if shape == "circle":
+        d.ellipse((1, 1, n - 2, n - 2), fill=255)
+    else:
+        d.polygon([(n / 2, 0), (n - 1, n / 2), (n / 2, n - 1), (0, n / 2)], fill=255)
+    cr.putalpha(m)
+    return cr
+
+
 def main():
     doc = pymupdf.open(PDF)
     icons = dice_icons(doc)
@@ -121,6 +152,15 @@ def main():
                 im = im.resize((round(im.width * maxh / im.height), maxh), Image.LANCZOS)
             im.save(OUT / "img" / folder / f"{name}.png", optimize=True)
         print(folder, len(table), "images")
+    cards = {name: pil(doc, xref).convert("RGB") for xref, name in CHAR_CARDS.items()}
+    for folder, table in (("cardicon", CARD_ICONS), ("portrait", PORTRAITS)):
+        (OUT / "img" / folder).mkdir(parents=True, exist_ok=True)
+        for name, (card, x, y, r, shape) in table.items():
+            masked(cards[card], x, y, r, shape).save(OUT / "img" / folder / f"{name}.png", optimize=True)
+        print(folder, len(table), "images")
+    (OUT / "img" / "cardframe").mkdir(parents=True, exist_ok=True)
+    for name, im in cards.items():
+        im.save(OUT / "img" / "cardframe" / f"{name}.jpg", quality=90)
 
 
 if __name__ == "__main__":
